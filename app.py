@@ -15,7 +15,6 @@ def main():
     )
 
     if menu_option == 'Calcular Data(cadastro)':
-        st.write('Calcular Data(cadastro)')
         interface_cadastro()
 
     if menu_option == 'Adicionar Feriados':

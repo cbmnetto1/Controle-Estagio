@@ -2,10 +2,10 @@ from datetime import datetime, timedelta
 import holidays
 
 
-def calcular_data_final(data_inicio, horas_totais, horas_por_dia, estado="PE"):
+def calcular_data_final(data_inicio: datetime, horas_totais, horas_por_dia, estado="PE"):
 
     # Converter a data de início para um objeto datetime.date
-    data_atual = datetime.strptime(data_inicio, "%Y/%m/%d").date()
+    data_atual = datetime.strptime(data_inicio, "%Y-%m-%d").date()
 
     # Obter lista de feriados nacionais e estaduais
     feriados = holidays.country_holidays("BR", subdiv=estado)
@@ -21,4 +21,5 @@ def calcular_data_final(data_inicio, horas_totais, horas_por_dia, estado="PE"):
             dias_contados += 1  # Conta um dia útil
         data_atual += timedelta(days=1)  # Avança para o próximo dia
 
-    return data_atual.strftime("%Y/%m/%d")  # Retorna a data final formatada
+    # Retorna a data final formatada
+    return data_atual
