@@ -1,7 +1,8 @@
 import requests
+from datetime import datetime
 
 def get_holidays(year, state):
-    url = f"https://api.invertexto.com/v1/holidays/{year}?token={token}&state={state}"  
+    url = f"https://api.invertexto.com/v1/holidays/{current_year}?token={token}&state={state}"  
 
     response = requests.get(url)
 
@@ -11,10 +12,10 @@ def get_holidays(year, state):
         print(f"Erro: {response.status_code}, {response.text}")
         return None
 
-year = 2025
+current_year = datetime.now().year
 state = "PE"
 token = "18306|UxPTicMEPJMb3XbcqYgyj9bP2f2kOEvm"
-holidays = get_holidays(year, state)
+holidays = get_holidays(current_year, state)
 
 if holidays:
     print(holidays)
