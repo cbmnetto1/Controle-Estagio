@@ -1,13 +1,10 @@
 import streamlit as st
-from st_aggrid import AgGrid
 import pandas as pd
 from calculatecadastro.diasuteis import calcular_data_final
 
-# Definição das colunas da tabela
 columns = ['Nome do Aluno', 'Data Inicial', 'Horas Totais', 'Horas por Dia', 'Data Final']
 
 def interface_cadastro():
-    # Inicializa o DataFrame na session_state se ele ainda não existir
     if 'df' not in st.session_state:
         st.session_state.df = pd.DataFrame(columns=columns)
 
@@ -18,33 +15,36 @@ def interface_cadastro():
     horas_totais = st.number_input('Horas Totais', step=1)
     horas_por_dia = st.number_input('Horas por Dia', step=1)
 
-    if st.button('Cadastrar'):
+    if st.button('Cadastrar', key="cadastrar"):
         if name == "" or data_inicio is None or horas_totais == 0 or horas_por_dia == 0:
-            st.error('Preencha todos os campos!!')
+            st.error('Preencha todos os campos!')
         else:
             data_final = calcular_data_final(str(data_inicio), horas_totais, horas_por_dia)
-
-            # Criando uma nova linha com os dados do aluno
-            new_row = pd.DataFrame([[name, str(data_inicio), horas_totais, horas_por_dia, str(data_final)]],
-                                   columns=columns)
-
-            # Adiciona a nova linha ao DataFrame existente
+            new_row = pd.DataFrame([[name, str(data_inicio), horas_totais, horas_por_dia, str(data_final)]], columns=columns)
             st.session_state.df = pd.concat([st.session_state.df, new_row], ignore_index=True)
 
     st.markdown("---")
-
-    # Exibe a tabela de alunos cadastrados com todas as colunas
     st.subheader("Alunos Cadastrados")
 
-    if not st.session_state.df.empty:
-        # Exibe os dados na tabela usando o AgGrid
-        AgGrid(st.session_state.df)
+    col1, col2, col3, col4, col5, col6 = st.columns([2, 2, 1, 1, 2, 1])
+    col1.write("**Nome do Aluno**")
+    col2.write("**Data Inicial**")
+    col3.write("**Horas Totais**")
+    col4.write("**Horas por Dia**")
+    col5.write("**Data Final**")
+    col6.write("**Remoção**")
 
-        # Adiciona botões de remoção ao lado de cada aluno
-        for i in range(len(st.session_state.df)):
-            col1, col2 = st.columns([4, 1])  # Layout: Nome do aluno | Botão de remover
-            col1.write(f"**{st.session_state.df.iloc[i]['Nome do Aluno']}** - {st.session_state.df.iloc[i]['Data Inicial']}")
-            if col2.button("Remover", key=f"remover_{i}"):
-                st.session_state.df.drop(index=i, inplace=True)
+    if not st.session_state.df.empty:
+        for index, row in st.session_state.df.iterrows():
+            col1, col2, col3, col4, col5, col6 = st.columns([2, 2, 1, 1, 2, 1])
+            col1.write(row['Nome do Aluno'])
+            col2.write(row['Data Inicial'])
+            col3.write(row['Horas Totais'])
+            col4.write(row['Horas por Dia'])
+            col5.write(row['Data Final'])
+
+            # Estilizando o ícone "❌" como botão
+            if col6.button("❌", key=f"remover_{index}"):
+                st.session_state.df.drop(index, inplace=True)
                 st.session_state.df.reset_index(drop=True, inplace=True)
-                st.rerun()  # Atualiza a interface para refletir a remoção
+                st.rerun()
