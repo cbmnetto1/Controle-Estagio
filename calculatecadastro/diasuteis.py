@@ -1,5 +1,9 @@
 from datetime import datetime, timedelta
-import holidays
+import requests
+
+state = "PE"
+token = "18306|UxPTicMEPJMb3XbcqYgyj9bP2f2kOEvm"
+current_year = datetime.now().year
 
 
 def calcular_data_final(data_inicio: datetime, horas_totais, horas_por_dia, estado="PE"):
@@ -8,7 +12,15 @@ def calcular_data_final(data_inicio: datetime, horas_totais, horas_por_dia, esta
     data_atual = datetime.strptime(data_inicio, "%Y-%m-%d").date()
 
     # Obter lista de feriados nacionais e estaduais
-    feriados = holidays.country_holidays("BR", subdiv=estado)
+    url = f"https://api.invertexto.com/v1/holidays/{current_year}?token={token}&state={state}"
+    response = requests.get(url)
+
+    if response.status_code == 200:
+        feriados_json = response.json()
+        feriados = {datetime.strptime(item['date'], "%Y-%m-%d").date() for item in feriados_json}
+    else:
+        print(f"Erro: {response.status_code}, {response.text}")
+        feriados = set()
 
     # Dias úteis necessários para completar as 240 horas
     dias_necessarios = horas_totais // horas_por_dia
