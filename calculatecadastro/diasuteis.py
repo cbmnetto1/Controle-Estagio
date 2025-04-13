@@ -6,7 +6,7 @@ token = "18306|UxPTicMEPJMb3XbcqYgyj9bP2f2kOEvm"
 current_year = datetime.now().year
 
 
-def calcular_data_final(data_inicio: datetime, horas_totais, horas_por_dia, estado="PE"):
+def calcular_data_final(data_inicio: datetime, horas_totais, horas_por_dia):
 
     # Converter a data de início para um objeto datetime.date
     data_atual = datetime.strptime(data_inicio, "%Y-%m-%d").date()

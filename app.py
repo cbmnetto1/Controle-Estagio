@@ -1,5 +1,6 @@
 import streamlit as st
 from calculatecadastro.page import interface_cadastro
+from calculatecadastro.page import interface_addholidays
 
 st.set_page_config(page_title='Controle de Estágio')
 
@@ -18,7 +19,7 @@ def main():
         interface_cadastro()
 
     if menu_option == 'Adicionar Feriados':
-        st.write('Adicionar Feriados')
+        interface_addholidays()
 
 
 if __name__ == '__main__':
