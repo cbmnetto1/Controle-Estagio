@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adicionar Feriado</title>
+  <link rel="stylesheet" href="cssProject/telaAPI.css" />
+</head>
+<body>
+
+  <!-- Barra superior -->
+  <div class="navbar">
+    <!-- Ícone do menu (futuramente substituível por icone da catolica) -->
+    <!-- <div class="menu-icon">&#9776;</div> -->
+    <div class="title">CETG</div>
+  </div>
+
+  <!-- Conteúdo -->
+  <div class="container">
+    <div class="card">
+      <h3 class="card-title">Adicionar Feriado</h3>
+      <form id="feriadoForm">
+        <div class="input-group">
+          <label for="nome">Nome do Feriado</label>
+          <input type="text" id="nome" name="nome" placeholder="Ex: Natal" required />
+        </div>
+        <div class="input-group">
+          <label for="data">Data do Feriado</label>
+          <input type="date" id="data" name="data" required />
+        </div>
+        <button type="submit" class="btn">Salvar Feriado</button>
+        <div class="success-message" id="successMsg">Feriado salvo com sucesso!</div>
+        <div class="error-message" id="errorMsg">Erro ao salvar feriado. Tente novamente.</div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Pega os elementos da página para manipulação
+    const form = document.getElementById('feriadoForm');
+    const successMsg = document.getElementById('successMsg');
+    const errorMsg = document.getElementById('errorMsg');
+  
+    // Escuta o envio do formulário
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); // Evita o recarregamento da página
+  
+      // Coleta os dados preenchidos no formulário
+      const nome = document.getElementById('nome').value;
+      const data = document.getElementById('data').value;
+  
+      // Aqui é onde você deve colocar a URL da sua API real
+      // Exemplo: https://meuservidor.com/api/feriados
+      fetch('https://suaapi.com/feriados', {
+        method: 'POST', // Envia os dados com método POST
+        headers: {
+          'Content-Type': 'application/json' // Informa que o corpo da requisição está em formato JSON
+        },
+        body: JSON.stringify({
+          // Aqui vão os dados que sua API espera
+          // Substitua os nomes dos campos se necessário
+          nome: nome,  // campo com o nome do feriado
+          data: data   // campo com a data do feriado
+        })
+      })
+      .then(response => {
+        // Aqui você pode tratar a resposta da API
+        // Se a resposta for sucesso (status 200–299), mostra mensagem de sucesso
+        if (response.ok) {
+          successMsg.style.display = 'block';
+          errorMsg.style.display = 'none';
+          form.reset(); // Limpa o formulário
+        } else {
+          throw new Error('Erro na resposta da API');
+        }
+      })
+      .catch(error => {
+        // Aqui trata erros de rede ou falha na resposta
+        successMsg.style.display = 'none';
+        errorMsg.style.display = 'block';
+      });
+    });
+  </script>
+</body>
+</html>
