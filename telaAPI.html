@@ -50,7 +50,7 @@
       const token = '19045|rjjDzPCfJE6SL4fokpfMNt6InCBYsr4C'
       // Aqui é onde você deve colocar a URL da sua API real
       // Exemplo: https://meuservidor.com/api/feriados
-      fetch(`https://api.invertexto.com/v1/holidays/${year}?token=${token}`, {
+      fetch(`https://api.invertexto.com/v1/holidays/${year}?token=${token}&state=PE`, {
         method: 'POST', // Envia os dados com método POST
         headers: {
           'Content-Type': 'application/json' // Informa que o corpo da requisição está em formato JSON
