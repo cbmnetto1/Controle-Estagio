@@ -1,0 +1,193 @@
+/* ===================== GERAL ===================== */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #fff;
+}
+
+/* ===================== TOPO / NAVBAR / HEADER ===================== */
+.top-bar,
+header,
+.navbar {
+    background-color: #730000;
+    color: white;
+    padding: 10px;
+    text-align: center;
+    font-weight: bold;
+}
+
+header {
+    background-color: #600000;
+    color: white;
+    text-align: center;
+    padding: 10px 0;
+}
+header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.navbar {
+    display: flex;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.menu-icon {
+    font-size: 20px;
+    margin-right: 10px;
+    cursor: pointer;
+}
+
+.title {
+    flex: 1;
+    text-align: center;
+}
+
+/* ===================== FORMULÁRIOS GERAIS ===================== */
+form label,
+label {
+    font-size: 14px;
+    display: block;
+    margin-top: 10px;
+    margin-bottom: 5px;
+}
+
+input[type="text"],
+input[type="date"],
+input[type="email"],
+input[type="password"],
+form input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+/* ===================== BOTÕES ===================== */
+button,
+form button,
+.btn {
+    width: 100%;
+    padding: 10px;
+    background-color: #c4a44a;
+    color: white;
+    font-weight: bold;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+button:hover,
+form button:hover,
+.btn:hover {
+    background-color: #b5973f;
+}
+
+/* ===================== CONTAINERS GERAIS ===================== */
+main,
+.login-container,
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 30px;
+}
+
+.login-container {
+    margin-top: 80px;
+}
+
+.form-container,
+.form-box,
+.card {
+    background-color: #f9f0ff;
+    padding: 20px 30px;
+    border-radius: 15px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    width: 300px;
+    max-width: 400px;
+    border: 1px solid #e0e0e0;
+}
+
+/* ===================== TÍTULOS EM FORMULÁRIOS ===================== */
+.form-container h2,
+.card-title {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+/* ===================== LISTA DE ALUNOS ===================== */
+.lista-alunos {
+    width: 80%;
+    max-width: 600px;
+}
+
+.lista-alunos ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+.lista-alunos li {
+    background-color: #f9f0ff;
+    margin-bottom: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    position: relative;
+}
+
+.lista-alunos button {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    background-color: #d9534f;
+    border: none;
+    color: white;
+    border-radius: 50%;
+    width: 25px;
+    height: 25px;
+    cursor: pointer;
+}
+
+/* ===================== LOGO ===================== */
+.logo {
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.logo img {
+    height: 60px;
+}
+
+/* ===================== MENSAGENS ===================== */
+.success-message {
+    color: green;
+    margin-top: 10px;
+    font-size: 14px;
+    display: none;
+}
+
+.error-message {
+    color: red;
+    margin-top: 10px;
+    font-size: 14px;
+    display: none;
+}
+
+/* ===================== LINKS DE ESQUECI SENHA ===================== */
+.forgot {
+    text-align: center;
+    margin-top: 10px;
+}
+
+.forgot a {
+    color: #000;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.forgot a:hover {
+    text-decoration: underline;
+}

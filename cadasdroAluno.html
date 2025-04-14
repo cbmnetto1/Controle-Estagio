@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar Aluno</title>
+    <link rel="stylesheet" href="cssProject/desine.css">
+</head>
+<body>
+    <header>
+        <h1>CETG</h1>
+      </header>
+    
+    <main>
+        <section class="form-container">
+            <h2>Criar Aluno</h2>
+            <form id="alunoForm">
+                <label for="nome">Nome:</label>
+                <input type="text" id="nome" required>
+
+                <label for="horas">Horas por dia:</label>
+                <input type="number" id="horas" required>
+
+                <label for="dataInicial">Data Inicial:</label>
+                <input type="date" id="dataInicial" required>
+
+                <label for="dataFinal">Data Final:</label>
+                <input type="date" id="dataFinal" required>
+
+                <button type="submit">Cadastrar</button>
+            </form>
+        </section>
+
+        <section class="lista-alunos">
+            <h2>Lista de Alunos</h2>
+            <ul id="lista"></ul>
+        </section>
+    </main>
+
+    <script>
+        const form = document.getElementById('alunoForm');
+        const lista = document.getElementById('lista');
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const nome = document.getElementById('nome').value;
+            const horas = document.getElementById('horas').value;
+            const dataInicial = document.getElementById('dataInicial').value;
+            const dataFinal = document.getElementById('dataFinal').value;
+
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <strong>${nome}</strong><br>
+                Horas por dia: ${horas}<br>
+                De: ${dataInicial} até ${dataFinal}
+                <button onclick="this.parentElement.remove()">X</button>
+            `;
+
+            lista.appendChild(li);
+            form.reset();
+        });
+    </script>
+</body>
+</html>
