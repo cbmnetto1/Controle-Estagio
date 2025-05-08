@@ -59,7 +59,7 @@ const fetchHolidaysAPI = async () => {
   }
 }
 
-app.post('/api/feriados'), (req, res) => {
+app.post('/api/feriados', (req, res) => {
   const {nome, data} = req.body;
   const newHoliday= {
     nome,
@@ -74,11 +74,12 @@ app.post('/api/feriados'), (req, res) => {
   writeHolidaysFile(holidays);
 
   res.status(200).json({message: 'Feriado salvo com sucesso.'});
-}
+});
 
 // Iniciar servidor
 app.listen(port, () => {
     console.log(`Servidor rodando em http://localhost:${port}`);
+    fetchHolidaysAPI();
   });
 
 
