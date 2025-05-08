@@ -1,18 +1,80 @@
-import express from "express"
+import express from 'express';
 import cors from 'cors';
+import fs from 'fs';
+import axios from 'axios';
+import path from 'path';
+import { error } from 'console';
+import dotenv from 'dotenv';
+
+dotenv.config();
 const app = express();
 const port = 3000;
 
-// Middleware para tratar corpo das requisições em JSON
+
+//cria um caminho pro arquivo
+const holidaysFilePath = path.join(__dirname, 'holidays.json');
+
+// trata requisições em JSON
 app.use(cors());
 app.use(express.json());
 
-// Rota para salvar feriados
-app.post('/api/feriados', (req, res) => {
-    const { nome, data } = req.body;
-    console.log(`Recebido novo feriado: ${nome} em ${data}`);
-    res.status(200).json({ message: 'Feriado salvo com sucesso!' });
-  });
+// le o json
+const readHolidaysFile = () => {
+  try {
+    const data = fs.readFileSync(holidaysFilePath, 'utf-8');
+    return JSON.parse(data);
+  } catch (error) {
+    console.error('Erro ao ler o arquivo:', error);
+    return[]; //se recupera do erro
+  }
+};
+
+//salva no json
+const writeHolidaysFile = (holidays) => {
+  try {
+    fs.writeFileSync(holidaysFilePath, JSON.stringify(holidays, null, 2));
+  } catch (error) {
+    console.error('Erro ao salvar o arquivo:', error);
+  }
+}
+
+const fetchHolidaysAPI = async () => {
+  const current_year = new Date().getFullYear();
+  const token = process.env.API_TOKEN;
+  const state = 'PE';
+
+  try {
+    //checa existencia do arquivo
+    if (!fs.existsSync(holidaysFilePath)) {
+      const response = await axios.get(`https://api.invertexto.com/v1/holidays/${current_year}?token=${token}&state=${state}`);
+      
+      const holidays = response.data;
+      writeHolidaysFile(holidays);
+      console.log('Feriados salvos localmente');
+    } else {
+      console.log('Feriados já salvos.')
+    }
+  } catch (error) {
+    console.error('Erro ao buscar feriados:', error);
+  }
+}
+
+app.post('/api/feriados'), (req, res) => {
+  const {nome, data} = req.body;
+  const newHoliday= {
+    nome,
+    data,
+    type: 'custom'
+  };
+  console.log('Novo feriado:', newHoliday);
+
+  //adiciona o feriado no json
+  const holidays = readHolidaysFile();
+  holidays.push(newHoliday);
+  writeHolidaysFile(holidays);
+
+  res.status(200).json({message: 'Feriado salvo com sucesso.'});
+}
 
 // Iniciar servidor
 app.listen(port, () => {
