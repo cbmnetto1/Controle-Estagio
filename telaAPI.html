@@ -46,11 +46,7 @@
       // Coleta os dados preenchidos no formulário
       const nome = document.getElementById('nome').value;
       const data = document.getElementById('data').value;
-      var year = data.year.value;
-      const token = '19045|rjjDzPCfJE6SL4fokpfMNt6InCBYsr4C'
-      // Aqui é onde você deve colocar a URL da sua API real
-      // Exemplo: https://meuservidor.com/api/feriados
-      fetch(`https://api.invertexto.com/v1/holidays/${year}?token=${token}&state=PE`, {
+      fetch('http://localhost:3000/api/feriados', {
         method: 'POST', // Envia os dados com método POST
         headers: {
           'Content-Type': 'application/json' // Informa que o corpo da requisição está em formato JSON
