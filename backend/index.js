@@ -5,6 +5,7 @@ import axios from 'axios';
 import path from 'path';
 import { error } from 'console';
 import dotenv from 'dotenv';
+import { fileURLToPath } from 'url';
 
 dotenv.config();
 const app = express();
@@ -12,6 +13,8 @@ const port = 3000;
 
 
 //cria um caminho pro arquivo
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const holidaysFilePath = path.join(__dirname, 'holidays.json');
 
 // trata requisições em JSON
@@ -22,7 +25,9 @@ app.use(express.json());
 const readHolidaysFile = () => {
   try {
     const data = fs.readFileSync(holidaysFilePath, 'utf-8');
-    return JSON.parse(data);
+    const holidays = JSON.parse(data);
+    holidays.sort((a,b) => new Date(a.date || 0) - new Date(b.date || 0));
+    return holidays;
   } catch (error) {
     console.error('Erro ao ler o arquivo:', error);
     return[]; //se recupera do erro
@@ -87,13 +92,3 @@ app.listen(port, () => {
     console.log(`Servidor rodando em http://localhost:${port}`);
     fetchHolidaysAPI();
   });
-
-
-
-
-
-
-
-
-
-
