@@ -43,6 +43,7 @@ const writeHolidaysFile = (holidays) => {
   }
 }
 
+//cria o json localmente pra nao precisar chamar a api direto
 const fetchHolidaysAPI = async () => {
   const current_year = new Date().getFullYear();
   const token = process.env.API_TOKEN;
