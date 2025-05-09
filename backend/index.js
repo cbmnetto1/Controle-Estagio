@@ -60,19 +60,25 @@ const fetchHolidaysAPI = async () => {
 }
 
 app.post('/api/feriados', (req, res) => {
-  const {nome, data} = req.body;
+  const {name, date} = req.body;
   const newHoliday= {
-    nome,
-    data,
+    name,
+    date,
     type: 'custom'
   };
-  console.log('Novo feriado:', newHoliday);
 
-  //adiciona o feriado no json
   const holidays = readHolidaysFile();
+
+  //checa se feriado ja existe
+  const exists = holidays.some(h => h.date === date);
+
+  if(exists) {
+    return res.status(409).json({message: 'Feriado já existe'});
+  }
+
+  //se feriado não existe adiciona na lista
   holidays.push(newHoliday);
   writeHolidaysFile(holidays);
-
   res.status(200).json({message: 'Feriado salvo com sucesso.'});
 });
 
