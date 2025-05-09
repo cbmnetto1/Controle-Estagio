@@ -19,12 +19,12 @@
       <h3 class="card-title">Adicionar Feriado</h3>
       <form id="feriadoForm">
         <div class="input-group">
-          <label for="nome">Nome do Feriado</label>
-          <input type="text" id="nome" name="nome" placeholder="Ex: Natal" required />
+          <label for="name">Nome do Feriado</label>
+          <input type="text" id="name" name="name" placeholder="Ex: Natal" required />
         </div>
         <div class="input-group">
-          <label for="data">Data do Feriado</label>
-          <input type="date" id="data" name="data" required />
+          <label for="date">Data do Feriado</label>
+          <input type="date" id="date" name="date" required />
         </div>
         <button type="submit" class="btn">Salvar Feriado</button>
         <div class="success-message" id="successMsg">Feriado salvo com sucesso!</div>
@@ -44,34 +44,34 @@
       e.preventDefault(); // Evita o recarregamento da página
   
       // Coleta os dados preenchidos no formulário
-      const nome = document.getElementById('nome').value;
-      const data = document.getElementById('data').value;
+      const name = document.getElementById('name').value;
+      const date = document.getElementById('date').value;
+
       fetch('http://localhost:3000/api/feriados', {
         method: 'POST', // Envia os dados com método POST
         headers: {
-          'Content-Type': 'application/json' // Informa que o corpo da requisição está em formato JSON
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          // Aqui vão os dados que sua API espera
-          // Substitua os nomes dos campos se necessário
-          nome: nome,  // campo com o nome do feriado
-          data: data   // campo com a data do feriado
+          name: name,
+          date: date  
         })
       })
       .then(response => {
-        // Aqui você pode tratar a resposta da API
         // Se a resposta for sucesso (status 200–299), mostra mensagem de sucesso
         if (response.ok) {
           successMsg.style.display = 'block';
           errorMsg.style.display = 'none';
           form.reset(); // Limpa o formulário
         } else {
-          throw new Error('Erro na resposta da API');
+          return response.json().then(data => {
+            throw new Error(data.message || 'Erro na resposta da API');
+          });
         }
       })
       .catch(error => {
-        // Aqui trata erros de rede ou falha na resposta
         successMsg.style.display = 'none';
+        errorMsg.textContent = error.message;
         errorMsg.style.display = 'block';
       });
     });
