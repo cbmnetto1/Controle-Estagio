@@ -9,7 +9,7 @@
 <body>
     <header>
         <h1>CETG</h1>
-      </header>
+    </header>
     
     <main>
         <section class="form-container">
@@ -33,6 +33,7 @@
                 <a href="telaAPI.html" style="color: #666; text-decoration: underline;">
                     Voltar para Feriados
                 </a>
+            </div>
         </section>
 
         <section class="lista-alunos">
@@ -44,26 +45,98 @@
     <script>
         const form = document.getElementById('alunoForm');
         const lista = document.getElementById('lista');
+        let feriados = []; // Aqui armazenaremos os feriados
 
-        form.addEventListener('submit', function (e) {
+        // Carrega os feriados do servidor quando a página abre
+        async function carregarFeriados() {
+            try {
+                const response = await fetch('/api/feriados');
+                if (!response.ok) throw new Error('Erro ao carregar feriados');
+                feriados = await response.json();
+                console.log('Feriados carregados:', feriados);
+            } catch (error) {
+                console.error('Erro ao carregar feriados:', error);
+                // Mostra aviso para o usuário (opcional)
+                const aviso = document.createElement('div');
+                aviso.className = 'error';
+                aviso.textContent = 'Aviso: Não foi possível carregar a lista de feriados. O cálculo pode estar incompleto.';
+                document.body.prepend(aviso);
+            }
+        }
+
+        // Função principal de cálculo
+        function calcularDiasUteis(dataInicial, dataFinal) {
+            const inicio = new Date(dataInicial);
+            const fim = new Date(dataFinal);
+            
+            if (isNaN(inicio) || isNaN(fim)) {
+                throw new Error('Datas inválidas');
+            }
+            
+            if (inicio > fim) {
+                throw new Error('Data inicial deve ser anterior à data final');
+            }
+
+            let diasUteis = 0;
+            const datasFeriados = feriados.map(f => f.date);
+
+            for (let data = new Date(inicio); data <= fim; data.setDate(data.getDate() + 1)) {
+                const diaSemana = data.getDay();
+                const dataISO = data.toISOString().split('T')[0];
+                
+                if (diaSemana !== 0 && diaSemana !== 6 && !datasFeriados.includes(dataISO)) {
+                    diasUteis++;
+                }
+            }
+
+            return diasUteis;
+        }
+
+        // Formulário de cadastro
+        form.addEventListener('submit', async function (e) {
             e.preventDefault();
 
             const nome = document.getElementById('nome').value;
-            const horas = document.getElementById('horas').value;
+            const horas = parseFloat(document.getElementById('horas').value);
             const dataInicial = document.getElementById('dataInicial').value;
             const dataFinal = document.getElementById('dataFinal').value;
 
+            // Cria o item na lista imediatamente
             const li = document.createElement('li');
             li.innerHTML = `
                 <strong>${nome}</strong><br>
-                Horas por dia: ${horas}<br>
-                De: ${dataInicial} até ${dataFinal}
+                Horas/dia: ${horas}<br>
+                Período: ${formatarData(dataInicial)} a ${formatarData(dataFinal)}<br>
+                Dias úteis: <span class="dias-uteis loading">calculando...</span><br>
+                Total horas: <span class="total-horas">-</span>
                 <button onclick="this.parentElement.remove()">X</button>
             `;
-
             lista.appendChild(li);
-            form.reset();
+
+            // Faz o cálculo
+            try {
+                const dias = calcularDiasUteis(dataInicial, dataFinal);
+                const total = (dias * horas).toFixed(1);
+                
+                li.querySelector('.dias-uteis').className = 'dias-uteis';
+                li.querySelector('.dias-uteis').textContent = dias;
+                li.querySelector('.total-horas').textContent = total;
+                
+            } catch (error) {
+                li.querySelector('.dias-uteis').className = 'dias-uteis error';
+                li.querySelector('.dias-uteis').textContent = 'erro';
+                console.error('Erro no cálculo:', error);
+            }
         });
+
+        // Formata data para exibição (DD/MM/AAAA)
+        function formatarData(dataStr) {
+            const [ano, mes, dia] = dataStr.split('-');
+            return `${dia}/${mes}/${ano}`;
+        }
+
+        // Inicia tudo quando a página carrega
+        document.addEventListener('DOMContentLoaded', carregarFeriados);
     </script>
 </body>
 </html>
