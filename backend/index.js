@@ -93,3 +93,39 @@ app.listen(port, () => {
     console.log(`Servidor rodando em http://localhost:${port}`);
     fetchHolidaysAPI();
   });
+
+  const calcularDiasUteis = (inicioStr, fimStr, feriados) => {
+    const inicio = new Date(inicioStr);
+    const fim = new Date(fimStr);
+    let totalDias = 0;
+    let finsDeSemana = 0;
+
+    const feriadosSet = new Set(
+      feriados
+            .filter(h => h.type == 'national' || h.type == 'optional' || h.type === 'custom' )
+            .map(h => h.date)
+    
+
+             
+    );
+    const feriadosUteis = new Set();
+
+    for (
+      let data = new Date(inicio);
+      data <= fim;
+      data.setDate(data.getDate() + 1)
+    ) {
+      const dataISO = data.toISOString('T')[0];
+
+      totalDias++;
+
+      const diaSemana = data.getDay();
+      if (diaSemana === 0 || diaSemana === 6) {
+        finsDeSemana++;
+      } else if (feriadosSet.has(dataISO)) {
+        feriadosUteis.add(dataISO);
+      }
+    }
+    const diasUteis = totalDias - finsDeSemana - feriadosUteis.size;
+    return diasUteis;
+  };
