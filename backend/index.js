@@ -43,6 +43,30 @@ const writeHolidaysFile = (data) => {
   }
 };
 
+function calcularDiasUteis(dataInicial, dataFinal, feriados) {
+  const inicio = new Date(dataInicial);
+  const fim = new Date(dataInicial);
+  let totalDias = 0;
+  let finsDeSemana = 0;
+
+  const feriadosSet = new Set(feriados.map(f => f.date));
+  const feriadosUteis = new Set();
+
+  for (let data = new Date(inicio); data <= fim; data.setDate(data.getDate() + 1)) {
+    totalDias++;
+    const diaSemana = data.getDay();
+    const dataISO = data.toISOString().split('T')[0];
+
+    if(diaSemana === 0 || diaSemana === 6) {
+      finsDeSemana++;
+    } else if (feriadosSet.has(dataISO)) {
+      feriadosUteis.add(dataISO);
+    }
+  }
+  const diasUteis = totalDias - finsDeSemana - feriadosUteis.size;
+  return diasUteis;
+}
+
 app.post('/api/calcular-dias-uteis', (req, res) => {
   const { dataInicial, dataFinal } = req.body;
   
