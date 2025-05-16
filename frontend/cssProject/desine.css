@@ -120,42 +120,92 @@ main,
 }
 
 /* ===================== LISTA DE ALUNOS ===================== */
-.lista-alunos {
-    width: 80%;
-    max-width: 600px;
-}
-
+/* Estilo geral da lista de alunos */
 .lista-alunos ul {
-    list-style-type: none;
+    list-style: none;
     padding: 0;
+    margin: 0;
 }
 
 .lista-alunos li {
-    background-color: #f9f0ff;
-    margin-bottom: 10px;
-    padding: 10px;
-    border-radius: 10px;
+    background-color: #f8f1ff;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    font-family: 'Segoe UI', sans-serif;
     position: relative;
 }
 
-.lista-alunos button {
-    position: absolute;
-    right: 10px;
-    top: 10px;
-    background-color: #d9534f;
-    border: none;
-    color: white;
-    border-radius: 50%;
-    width: 25px;
-    height: 25px;
-    cursor: pointer;
-    display: flex;          
-    justify-content: center; 
-    align-items: center;    
-    padding: 0;                
-    font-size: 14px;        
-    line-height: 1;         
+.lista-alunos .cabecalho-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
 }
+
+.lista-alunos .cabecalho-item strong {
+    font-size: 16px;
+    color: #333;
+}
+
+.lista-alunos .botoes {
+    display: flex;
+    gap: 8px;
+}
+
+.lista-alunos button.editar,
+.lista-alunos button.remover {
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 5px;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    transition: background-color 0.2s;
+}
+
+.lista-alunos button.editar {
+    background-color: #6a0dad;
+    color: #fff;
+}
+
+.lista-alunos button.editar:hover {
+    background-color: #551a8b;
+}
+
+.lista-alunos button.remover {
+    background-color: #e74c3c;
+    color: #fff;
+}
+
+.lista-alunos button.remover:hover {
+    background-color: #c0392b;
+}
+
+.input-aluno {
+    width: 100%;
+    padding: 8px;
+    margin: 4px 0 10px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: #fdfdfd;
+}
+
+.input-aluno:disabled {
+    background-color: #eee;
+    color: #666;
+    cursor: not-allowed;
+}
+
+.dias-uteis,
+.total-horas {
+    font-weight: bold;
+    color: #4b0082;
+}
+
 
 /* ===================== LOGO ===================== */
 .logo {
