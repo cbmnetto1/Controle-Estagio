@@ -18,10 +18,9 @@ header,
 
 header {
     background-color: #600000;
-    color: white;
-    text-align: center;
     padding: 10px 0;
 }
+
 header h1 {
     margin: 0;
     font-size: 24px;
@@ -42,48 +41,6 @@ header h1 {
 .title {
     flex: 1;
     text-align: center;
-}
-
-/* ===================== FORMULÁRIOS GERAIS ===================== */
-form label,
-label {
-    font-size: 14px;
-    display: block;
-    margin-top: 10px;
-    margin-bottom: 5px;
-}
-
-input[type="text"],
-input[type="date"],
-input[type="email"],
-input[type="password"],
-form input {
-    width: 100%;
-    padding: 10px;
-    margin-top: 5px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-}
-
-/* ===================== BOTÕES ===================== */
-button,
-form button,
-.btn {
-    width: 100%;
-    padding: 10px;
-    background-color: #c4a44a;
-    color: white;
-    font-weight: bold;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    margin-top: 10px;
-}
-
-button:hover,
-form button:hover,
-.btn:hover {
-    background-color: #b5973f;
 }
 
 /* ===================== CONTAINERS GERAIS ===================== */
@@ -112,102 +69,295 @@ main,
     border: 1px solid #e0e0e0;
 }
 
-/* ===================== TÍTULOS EM FORMULÁRIOS ===================== */
-.form-container h2,
-.card-title {
-    text-align: center;
-    margin-bottom: 20px;
+/* ===================== TELA DE LOGIN ===================== */
+body.login-page {
+    background-image: url('https://portal.unicap.br/documents/475537/1713337/22_07_2021_17_46_48.jpg/daaf5834-701a-b2b4-07ea-99f86c0bf888?t=1628540844766');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+}
+.form-box {
+    background-color: rgba(249, 240, 255, 0.90); /* Cor original com 85% de opacidade */
+    backdrop-filter: blur(5px); /* Efeito de desfoque sutil */
+    border: 1px solid rgba(255, 255, 255, 0.3); /* Borda sutil */
 }
 
-/* ===================== LISTA DE ALUNOS ===================== */
-/* Estilo geral da lista de alunos */
-.lista-alunos ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+/* Fallback para navegadores antigos */
+@supports not (backdrop-filter: blur(5px)) {
+    .form-box {
+        background-color: rgba(249, 240, 255, 0.92); /* Um pouco mais opaco */
+    }
+}
+.hidden {
+    display: none !important;
 }
 
-.lista-alunos li {
-    background-color: #f8f1ff;
-    padding: 20px;
-    margin-bottom: 15px;
-    border-radius: 12px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-    font-family: 'Segoe UI', sans-serif;
-    position: relative;
+
+/* ===================== FORMULÁRIOS ===================== */
+form label,
+label {
+    font-size: 14px;
+    display: block;
+    margin-top: 10px;
+    margin-bottom: 5px;
 }
 
-.lista-alunos .cabecalho-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
+input[type="text"],
+input[type="date"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+form input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
 }
 
-.lista-alunos .cabecalho-item strong {
-    font-size: 16px;
-    color: #333;
+/* ===================== BOTÕES PADRÃO ===================== */
+
+input[type="text"],
+input[type="date"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+button,
+.btn,
+#loginButton {
+    width: 100%;
+    padding: 10px 12px; /* Mesmo padding dos inputs */
+    margin: 8px 0;
+    border-radius: 5px;
+    font-size: 14px;
+    box-sizing: border-box; /* Mantém largura consistente incluindo padding */
 }
 
-.lista-alunos .botoes {
-    display: flex;
-    gap: 8px;
-}
-
-.lista-alunos button.editar,
-.lista-alunos button.remover {
+/* Estilo base para todos os botões (exceto login) */
+button:not(#loginButton),
+.btn {
+    background-color: #c4a44a;
+    color: white;
+    font-weight: bold;
     border: none;
     cursor: pointer;
-    font-size: 16px;
-    padding: 5px;
-    border-radius: 50%;
-    width: 30px;
-    height: 30px;
-    transition: background-color 0.2s;
+    transition: background-color 0.3s;
 }
 
-.lista-alunos button.editar {
-    background-color: #6a0dad;
-    color: #fff;
+button:hover:not(#loginButton),
+.btn:hover {
+    background-color: #b5973f;
 }
 
-.lista-alunos button.editar:hover {
-    background-color: #551a8b;
+/* ===================== BOTÃO DE LOGIN ESPECIAL ===================== */
+#loginButton {
+    border: none;
+    font-weight: bold;
+    transition: background-color 0.3s;
+    margin-top: 10px;
 }
 
-.lista-alunos button.remover {
-    background-color: #e74c3c;
-    color: #fff;
+#loginButton:enabled {
+    background-color: #c4a44a;
+    color: white;
 }
 
-.lista-alunos button.remover:hover {
-    background-color: #c0392b;
-}
-
-.input-aluno {
-    width: 100%;
-    padding: 8px;
-    margin: 4px 0 10px;
-    font-size: 14px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    background-color: #fdfdfd;
-}
-
-.input-aluno:disabled {
-    background-color: #eee;
-    color: #666;
+#loginButton:disabled {
+    background-color: #c24545;
+    color: #f7f7f7;
     cursor: not-allowed;
 }
 
-.dias-uteis,
+#loginButton:enabled:hover {
+    background-color: #b5973f;
+}
+
+/* ===================== LISTA DE ALUNOS ===================== */
+
+.lista-alunos {
+    width: 100%;
+    max-width: 800px;
+    margin: 30px auto;
+    padding: 0 15px;
+}
+
+.lista-alunos h2 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 20px;
+    font-size: 1.5em;
+}
+
+#lista {
+    display: flex;
+    flex-direction: column;
+    align-items: center; 
+    gap: 15px;
+    padding: 0;
+    margin: 0 auto;
+    max-width: 650px; /* Largura máxima dos cards */
+}
+
+#lista li {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 15px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    list-style: none;
+    transition: all 0.3s ease;
+    border: 1px solid #e0e0e0;
+    width: 100%; 
+    max-width: 500px; 
+}
+
+#lista li:hover {
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* Modo visualização (padrão) */
+.aluno-info {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+}
+
+.aluno-dados {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.aluno-dados div {
+    display: flex;
+    justify-content: space-between;
+}
+
+.aluno-dados strong {
+    color: #555;
+    font-weight: 600;
+}
+
+.aluno-dados span {
+    color: #333;
+}
+
+.aluno-acoes {
+    display: flex;
+    gap: 8px;
+    align-self: center;
+}
+
+/* Botões de ação */
+.btn-editar {
+    background-color: #6a0dad;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.btn-editar:hover {
+    background-color: #551a8b;
+    transform: scale(1.1);
+}
+
+
+.btn-editar i {
+    line-height: 1; 
+}
+
+.btn-remover {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.btn-remover:hover {
+    background-color: #c0392b;
+    transform: scale(1.1);
+}
+
+.btn-editar {
+    background-color: #6a0dad;
+    color: white;
+}
+
+.btn-remover {
+    background-color: #e74c3c;
+    color: white;
+}
+
+.btn-editar:hover {
+    background-color: #551a8b;
+    transform: scale(1.1);
+}
+
+.btn-remover:hover {
+    background-color: #c0392b;
+    transform: scale(1.1);
+}
+
+/* Modo edição (quando ativado) */
+.aluno-editavel {
+    display: none; /* Escondido por padrão */
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #ddd;
+}
+
+.aluno-editavel.ativo {
+    display: grid;
+}
+
+.aluno-editavel label {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 3px;
+}
+
+.aluno-editavel input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+/* Destaques */
+.dias-uteis, 
 .total-horas {
     font-weight: bold;
     color: #4b0082;
 }
 
+/* Responsividade */
+@media (max-width: 768px) {
+    #lista {
+        grid-template-columns: 1fr;
+    }
+}
 
-/* ===================== LOGO ===================== */
+/* ===================== COMPONENTES VISUAIS ===================== */
 .logo {
     margin-bottom: 20px;
     text-align: center;
@@ -229,10 +379,9 @@ main,
     color: red;
     margin-top: 10px;
     font-size: 14px;
-    display: none;
 }
 
-/* ===================== LINKS DE ESQUECI SENHA ===================== */
+/* ===================== LINKS ===================== */
 .forgot {
     text-align: center;
     margin-top: 10px;
@@ -246,4 +395,18 @@ main,
 
 .forgot a:hover {
     text-decoration: underline;
+}
+
+/* ===================== RESPONSIVIDADE ===================== */
+@media (max-width: 480px) {
+    .form-container,
+    .form-box,
+    .card {
+        width: 90%;
+        padding: 15px;
+    }
+    
+    header h1 {
+        font-size: 20px;
+    }
 }

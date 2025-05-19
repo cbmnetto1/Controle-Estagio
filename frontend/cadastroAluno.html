@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastrar Aluno</title>
     <link rel="stylesheet" href="cssProject/desine.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
     <header>
@@ -92,7 +93,6 @@
             return diasUteis;
         }
 
-        // Formulário de cadastro
         form.addEventListener('submit', async function (e) {
             e.preventDefault();
 
@@ -101,108 +101,176 @@
             const dataInicial = document.getElementById('dataInicial').value;
             const dataFinal = document.getElementById('dataFinal').value;
 
+            // Criar card do aluno
             const li = document.createElement('li');
-
-            // Elementos fixos e editáveis
-            const nomeLabel = document.createElement('div');
-            nomeLabel.innerHTML = `<strong>Nome:</strong> ${nome}`;
-
-            const inputHoras = criarInputEditavel('number', horas);
-            const inputDataInicial = criarInputEditavel('date', dataInicial);
-            const inputDataFinal = criarInputEditavel('date', dataFinal);
-
-            const spanDiasUteis = document.createElement('span');
-            spanDiasUteis.className = 'dias-uteis';
-            spanDiasUteis.textContent = 'calculando...';
-
-            const spanTotalHoras = document.createElement('span');
-            spanTotalHoras.className = 'total-horas';
-            spanTotalHoras.textContent = '-';
-
-            // Botão de edição
+            li.className = 'aluno-card';
+            
+            // Conteúdo principal (modo visualização)
+            const alunoInfo = document.createElement('div');
+            alunoInfo.className = 'aluno-info';
+            
+            // Dados do aluno
+            const alunoDados = document.createElement('div');
+            alunoDados.className = 'aluno-dados';
+            
+            // Criar elementos de dados
+            const nomeElement = document.createElement('div');
+            nomeElement.innerHTML = `<strong>Nome:</strong> <span class="aluno-nome">${nome}</span>`;
+            
+            const horasElement = document.createElement('div');
+            horasElement.innerHTML = `<strong>Horas/dia:</strong> <span class="aluno-horas">${horas}</span>`;
+            
+            const dataInicialElement = document.createElement('div');
+            dataInicialElement.innerHTML = `<strong>Início:</strong> <span class="aluno-data-inicial">${formatarData(dataInicial)}</span>`;
+            
+            const dataFinalElement = document.createElement('div');
+            dataFinalElement.innerHTML = `<strong>Término:</strong> <span class="aluno-data-final">${formatarData(dataFinal)}</span>`;
+            
+            const diasUteisElement = document.createElement('div');
+            diasUteisElement.innerHTML = `<strong>Dias úteis:</strong> <span class="dias-uteis">calculando...</span>`;
+            
+            const totalHorasElement = document.createElement('div');
+            totalHorasElement.innerHTML = `<strong>Total horas:</strong> <span class="total-horas">-</span>`;
+            
+            // Adiciona elementos de dados
+            alunoDados.append(
+                nomeElement, 
+                horasElement, 
+                dataInicialElement, 
+                dataFinalElement,
+                diasUteisElement,
+                totalHorasElement
+            );
+            
+            // Área de ações (botões)
+            const alunoAcoes = document.createElement('div');
+            alunoAcoes.className = 'aluno-acoes';
+            
             const btnEditar = document.createElement('button');
-            btnEditar.className = 'editar';
-            btnEditar.innerHTML = '✏️';
+            btnEditar.className = 'btn-editar';
+            btnEditar.innerHTML = '<i class="fas fa-pencil-alt"></i>';
             btnEditar.title = 'Editar';
-
-            // Botão de remoção
+            
             const btnRemover = document.createElement('button');
-            btnRemover.className = 'remover';
-            btnRemover.innerHTML = '✖';
+            btnRemover.className = 'btn-remover';
+            btnRemover.innerHTML = '<i class="fas fa-trash-alt"></i>';
             btnRemover.title = 'Remover';
-            btnRemover.onclick = () => li.remove();
-
-            // Colocar elementos no LI
-            li.appendChild(nomeLabel);
-            li.appendChild(document.createTextNode('Horas/dia: '));
-            li.appendChild(inputHoras);
-            li.appendChild(document.createElement('br'));
-
-            li.appendChild(document.createTextNode('Data Inicial: '));
-            li.appendChild(inputDataInicial);
-            li.appendChild(document.createElement('br'));
-
-            li.appendChild(document.createTextNode('Data Final: '));
-            li.appendChild(inputDataFinal);
-            li.appendChild(document.createElement('br'));
-
-            li.appendChild(document.createTextNode('Dias úteis: '));
-            li.appendChild(spanDiasUteis);
-            li.appendChild(document.createElement('br'));
-
-            li.appendChild(document.createTextNode('Total horas: '));
-            li.appendChild(spanTotalHoras);
-            li.appendChild(document.createElement('br'));
-
-            li.appendChild(btnEditar);
-            li.appendChild(btnRemover);
+            
+            alunoAcoes.append(btnEditar, btnRemover);
+            alunoInfo.append(alunoDados, alunoAcoes);
+            
+            // Formulário de edição (inicialmente oculto)
+            const alunoEditavel = document.createElement('div');
+            alunoEditavel.className = 'aluno-editavel';
+            
+            const editarNome = criarCampoEdicao('Nome', 'text', nome, 'aluno-nome-edit');
+            const editarHoras = criarCampoEdicao('Horas por dia', 'number', horas, 'aluno-horas-edit');
+            const editarDataInicial = criarCampoEdicao('Data Inicial', 'date', dataInicial, 'aluno-data-inicial-edit');
+            const editarDataFinal = criarCampoEdicao('Data Final', 'date', dataFinal, 'aluno-data-final-edit');
+            
+            const btnSalvar = document.createElement('button');
+            btnSalvar.className = 'btn-salvar';
+            btnSalvar.textContent = 'Salvar';
+            btnSalvar.type = 'button';
+            
+            alunoEditavel.append(
+                editarNome,
+                editarHoras,
+                editarDataInicial,
+                editarDataFinal,
+                btnSalvar
+            );
+            
+            // Adiciona tudo ao card
+            li.append(alunoInfo, alunoEditavel);
             lista.appendChild(li);
-
-            // Desabilita os campos inicialmente
-            [inputHoras, inputDataInicial, inputDataFinal].forEach(inp => inp.disabled = true);
-
+            
             // Função para atualizar o cálculo
             function atualizarCalculo() {
                 try {
-                    const dias = calcularDiasUteis(inputDataInicial.value, inputDataFinal.value);
-                    const total = (dias * parseFloat(inputHoras.value)).toFixed(1);
-                    spanDiasUteis.textContent = dias;
-                    spanTotalHoras.textContent = total;
+                    const dias = calcularDiasUteis(
+                        alunoEditavel.querySelector('#aluno-data-inicial-edit').value || dataInicial,
+                        alunoEditavel.querySelector('#aluno-data-final-edit').value || dataFinal
+                    );
+                    
+                    const horasAtual = parseFloat(
+                        alunoEditavel.querySelector('#aluno-horas-edit').value || horas
+                    );
+                    
+                    const total = (dias * horasAtual).toFixed(1);
+                    
+                    li.querySelector('.dias-uteis').textContent = dias;
+                    li.querySelector('.total-horas').textContent = total;
+                    
+                    return true;
                 } catch (error) {
-                    spanDiasUteis.className = 'dias-uteis error';
-                    spanDiasUteis.textContent = 'erro';
-                    spanTotalHoras.textContent = '-';
                     console.error('Erro no cálculo:', error);
+                    li.querySelector('.dias-uteis').textContent = 'erro';
+                    li.querySelector('.total-horas').textContent = '-';
+                    return false;
                 }
             }
+            
+            // Cálculo inicial
+            atualizarCalculo();
+            
+            // Evento de remoção
+            btnRemover.addEventListener('click', () => {
+                if (confirm('Tem certeza que deseja remover este aluno?')) {
+                    li.remove();
+                }
+            });
+            
+            // Evento de edição
+            let editando = false;
+            btnEditar.addEventListener('click', () => {
+                editando = !editando;
+                
+                if (editando) {
+                    alunoEditavel.classList.add('ativo');
+                    btnEditar.innerHTML = '❌';
+                    btnEditar.title = 'Cancelar';
+                } else {
+                    alunoEditavel.classList.remove('ativo');
+                    btnEditar.innerHTML = '✏️';
+                    btnEditar.title = 'Editar';
+                }
+            });
+            
+            // Evento de salvar edição
+            btnSalvar.addEventListener('click', () => {
+                if (atualizarCalculo()) {
+                    // Atualiza os dados na visualização
+                    li.querySelector('.aluno-nome').textContent = alunoEditavel.querySelector('#aluno-nome-edit').value;
+                    li.querySelector('.aluno-horas').textContent = alunoEditavel.querySelector('#aluno-horas-edit').value;
+                    li.querySelector('.aluno-data-inicial').textContent = formatarData(alunoEditavel.querySelector('#aluno-data-inicial-edit').value);
+                    li.querySelector('.aluno-data-final').textContent = formatarData(alunoEditavel.querySelector('#aluno-data-final-edit').value);
+                    
+                    // Sai do modo edição
+                    editando = false;
+                    alunoEditavel.classList.remove('ativo');
+                    btnEditar.innerHTML = '✏️';
+                    btnEditar.title = 'Editar';
+                }
+            });
+        });
 
-    // Recalcula ao editar (quando habilitado)
-    [inputHoras, inputDataInicial, inputDataFinal].forEach(inp => {
-        inp.addEventListener('input', atualizarCalculo);
-    });
-
-    // Botão de edição
-    let editando = false;
-    btnEditar.addEventListener('click', () => {
-        editando = !editando;
-        [inputHoras, inputDataInicial, inputDataFinal].forEach(inp => inp.disabled = !editando);
-        btnEditar.innerHTML = editando ? '💾' : '✏️';
-        if (!editando) atualizarCalculo();
-    });
-
-    // Cálculo inicial
-    atualizarCalculo();
-});
-
-// Função auxiliar para criar campos input editáveis
-function criarInputEditavel(type, value) {
-    const input = document.createElement('input');
-    input.type = type;
-    input.value = value;
-    input.className = 'input-aluno';
-    return input;
-}
-
+        // Função auxiliar para criar campos de edição
+        function criarCampoEdicao(labelText, type, value, id) {
+            const container = document.createElement('div');
+            
+            const label = document.createElement('label');
+            label.textContent = labelText;
+            label.htmlFor = id;
+            
+            const input = document.createElement('input');
+            input.type = type;
+            input.id = id;
+            input.value = value;
+            
+            container.append(label, input);
+            return container;
+        }
 
         // Formata data para exibição (DD/MM/AAAA)
         function formatarData(dataStr) {
