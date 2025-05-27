@@ -28,6 +28,11 @@ const readHolidaysFile = () => {
     return JSON.parse(data);
   } catch (error) {
     console.error('Erro ao ler feriados:', error);
+    if (error.code === 'ENOENT') {
+        console.log('Arquivo holidays.json não encontrado, criando um vazio.');
+        writeHolidaysFile([]);
+        return [];
+    }
     return [];
   }
 };
@@ -35,25 +40,50 @@ const readHolidaysFile = () => {
 const writeHolidaysFile = (data) => {
   try {
     fs.writeFileSync(holidaysFilePath, JSON.stringify(data, null, 2));
-    console.log('Arquivo salvo com sucesso:', holidaysFilePath); // Debug
-    return true; 
+    console.log('Arquivo salvo com sucesso:', holidaysFilePath);
+    return true;
   } catch (error) {
     console.error('Erro grave ao salvar feriados:', error);
-    return false; 
+    return false;
   }
 };
 
+// Função de cálculo de dias úteis no backend (para referência ou uso futuro se necessário)
+// A lógica principal de cálculo da data final será no frontend para feedback imediato.
+const calcularDiasUteisBackend = (inicioStr, fimStr, feriadosList) => {
+    const inicio = new Date(inicioStr + 'T00:00:00Z');
+    const fim = new Date(fimStr + 'T00:00:00Z');
+    let diasUteis = 0;
+
+    if (isNaN(inicio.getTime()) || isNaN(fim.getTime()) || inicio > fim) { // .getTime() for robust NaN check
+        throw new Error('Datas inválidas ou data inicial posterior à data final');
+    }
+
+    const datasFeriados = new Set(feriadosList.map(f => f.date));
+
+    for (let data = new Date(inicio); data <= fim; data.setUTCDate(data.getUTCDate() + 1)) { // Use UTC methods
+        const diaSemana = data.getUTCDay();
+        const dataISO = data.toISOString().split('T')[0];
+
+        if (diaSemana !== 0 && diaSemana !== 6 && !datasFeriados.has(dataISO)) {
+            diasUteis++;
+        }
+    }
+    return diasUteis;
+};
+
+
 app.post('/api/calcular-dias-uteis', (req, res) => {
   const { dataInicial, dataFinal } = req.body;
-  
+
   if (!dataInicial || !dataFinal) {
     return res.status(400).json({ erro: 'Datas inicial e final são obrigatórias' });
   }
 
   try {
-    const feriados = readHolidaysFile(); // Carrega feriados do arquivo
-    const totalDiasUteis = calcularDiasUteis(dataInicial, dataFinal, feriados);
-    
+    const feriados = readHolidaysFile();
+    const totalDiasUteis = calcularDiasUteisBackend(dataInicial, dataFinal, feriados);
+
     res.json({
       dataInicial,
       dataFinal,
@@ -72,11 +102,11 @@ app.get('/', (req, res) => {
 });
 
 app.get('/telaAPI', (req, res) => {
-  res.sendFile(path.join(frontendPath, 'telaAPI.html'));
+  res.sendFile(path.join(frontendPath, 'telaAPI.html')); // Corrected path from previous response
 });
 
 app.get('/cadastroAluno', (req, res) => {
-  res.sendFile(path.join(frontendPath, 'cadastroAluno.html'));
+  res.sendFile(path.join(frontendPath, 'cadastroAluno.html')); // Corrected path from previous response
 });
 
 app.get('/api/feriados', (req, res) => {
@@ -88,40 +118,39 @@ app.get('/api/feriados', (req, res) => {
     }
 });
 
-// API de Feriados
 app.post('/api/feriados', (req, res) => {
   const { name, date } = req.body;
-  
+
   if (!name || !date) {
     return res.status(400).json({ error: 'Nome e data são obrigatórios' });
   }
 
   const feriados = readHolidaysFile();
-  const exists = feriados.some(h => 
+  const exists = feriados.some(h =>
     h.date === date || h.name.toLowerCase() === name.toLowerCase()
   );
 
   if (exists) {
+    // Modificado da anterior para corresponder ao arquivo original
     return res.status(409).json({ message: 'Feriado já existe' });
   }
 
   const newHoliday = { name, date, type: 'custom' };
   feriados.push(newHoliday);
-  
-  // Verifica se a escrita foi bem sucedida
+
   if (writeHolidaysFile(feriados)) {
-    res.status(201).json({ 
-      message: 'Feriado salvo com sucesso', 
-      data: newHoliday 
+    res.status(201).json({
+      message: 'Feriado salvo com sucesso',
+      data: newHoliday
     });
   } else {
-    res.status(500).json({ 
-      error: 'Falha ao salvar feriado no arquivo' 
+    res.status(500).json({
+      error: 'Falha ao salvar feriado no arquivo'
     });
   }
 });
 
-// API de Alunos (armazenamento em memória - temporário)
+// API de Alunos (armazenamento em memória - temporário, como no original)
 let alunos = [];
 
 app.get('/api/alunos', (req, res) => {
@@ -130,7 +159,7 @@ app.get('/api/alunos', (req, res) => {
 
 app.post('/api/alunos', (req, res) => {
   const { nome, horas, dataInicial, dataFinal } = req.body;
-  
+
   if (!nome || !horas || !dataInicial || !dataFinal) {
     return res.status(400).json({ error: 'Todos os campos são obrigatórios' });
   }
@@ -138,7 +167,7 @@ app.post('/api/alunos', (req, res) => {
   const novoAluno = {
     id: Date.now().toString(),
     nome,
-    horas,
+    horas: parseFloat(horas), // Assegurar que horas é float
     dataInicial,
     dataFinal
   };
@@ -148,48 +177,9 @@ app.post('/api/alunos', (req, res) => {
 });
 
 // Iniciar servidor
-// Iniciar servidor
-app.listen(port, () => {
-    console.log(`Servidor rodando em http://localhost:${port}`);
-  });
-
-  const calcularDiasUteis = (inicioStr, fimStr, feriados) => {
-    const inicio = new Date(inicioStr);
-    const fim = new Date(fimStr);
-    let totalDias = 0;
-    let finsDeSemana = 0;
-
-    const feriadosSet = new Set(
-      feriados
-            .filter(h => h.type == 'national' || h.type == 'optional' || h.type === 'custom' )
-            .map(h => h.date)
-    
-
-             
-    );
-    const feriadosUteis = new Set();
-
-    for (
-      let data = new Date(inicio);
-      data <= fim;
-      data.setDate(data.getDate() + 1)
-    ) {
-      const dataISO = data.toISOString('T')[0];
-
-      totalDias++;
-
-      const diaSemana = data.getDay();
-      if (diaSemana === 0 || diaSemana === 6) {
-        finsDeSemana++;
-      } else if (feriadosSet.has(dataISO)) {
-        feriadosUteis.add(dataISO);
-      }
-    }
-    const diasUteis = totalDias - finsDeSemana - feriadosUteis.size;
-    return diasUteis;
-  };
 app.listen(port, () => {
   console.log(`\nServidor rodando em http://localhost:${port}`);
-  console.log(`Página de feriados: http://localhost:${port}/telaAPI`);
-  console.log(`Cadastro de alunos: http://localhost:${port}/cadastroAluno\n`);
+  console.log(`Página de login: http://localhost:${port}/`); // Assuming index.html is login
+  console.log(`Página de feriados: http://localhost:${port}/telaAPI.html`);
+  console.log(`Cadastro de alunos: http://localhost:${port}/cadastroAluno.html\n`);
 });
