@@ -1,10 +1,8 @@
 import express from 'express';
 import cors from 'cors';
-import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
-import axios from 'axios';
 
 // importa outras classes
 import { createJsonFileHandler } from './factory/jsonFactory.js';
