@@ -47,25 +47,40 @@
             <h2>Lista de Alunos</h2>
             <button id="exportCsvButton" type="button">Exportar para CSV</button>
             <input type="text" id="filtroAlunos" placeholder="Filtrar alunos por nome..." style="margin: 10px auto; width: 100%; max-width: 600px; padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+            <input type="text" id="filtroRA" placeholder="Filtrar alunos por RA..." style="margin: 10px auto; width: 100%; max-width: 600px; padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
             <ul id="lista"></ul>
         </section>
     </main>
 
     <script>
-        const form = document.getElementById('alunoForm');
-        const lista = document.getElementById('lista');
-        const dataInicialFormInput = document.getElementById('dataInicial');
-        const horasFormInput = document.getElementById('horas');
-        const dataFinalFormInput = document.getElementById('dataFinal');
-        const cargaHorariaTotalFormInput = document.getElementById('cargaHorariaTotal'); // New input
-        const exportCsvButton = document.getElementById('exportCsvButton');
-        document.getElementById('filtroAlunos').addEventListener('input', function () {
-    const termo = this.value.toLowerCase();
-    document.querySelectorAll('#lista li.aluno-card').forEach(card => {
-        const nome = card.dataset.nome.toLowerCase();
-        card.style.display = nome.includes(termo) ? 'block' : 'none';
-    });
-});
+ 
+ const form = document.getElementById('alunoForm');
+    const lista = document.getElementById('lista');
+    const dataInicialFormInput = document.getElementById('dataInicial');
+    const horasFormInput = document.getElementById('horas');
+    const dataFinalFormInput = document.getElementById('dataFinal');
+    const cargaHorariaTotalFormInput = document.getElementById('cargaHorariaTotal');
+    const exportCsvButton = document.getElementById('exportCsvButton');
+
+    
+    function aplicarFiltros() {
+        const termoNome = document.getElementById('filtroAlunos').value.toLowerCase();
+        const termoRA = document.getElementById('filtroRA')?.value.toLowerCase() || '';
+
+        document.querySelectorAll('#lista li.aluno-card').forEach(card => {
+            const nome = card.dataset.nome?.toLowerCase() || '';
+            const ra = card.dataset.ra?.toLowerCase() || '';
+            const exibir = nome.includes(termoNome) && ra.includes(termoRA);
+            card.style.display = exibir ? 'block' : 'none';
+        });
+    }
+
+    
+    document.getElementById('filtroAlunos').addEventListener('input', aplicarFiltros);
+    const filtroRAInput = document.getElementById('filtroRA');
+    if (filtroRAInput) {
+        filtroRAInput.addEventListener('input', aplicarFiltros);
+    }
 
 
         let feriados = [];
@@ -267,6 +282,7 @@
             alunoEditavel.className = 'aluno-editavel';
             alunoEditavel.innerHTML = `
                 ${criarCampoEdicaoHTML('Nome', 'text', nome, 'aluno-nome-edit')}
+                ${criarCampoEdicaoHTML('RA', 'text', ra, 'aluno-ra-edit')}
                 ${criarCampoEdicaoHTML('Horas por dia', 'number', horas, 'aluno-horas-edit', 'step="0.1" min="0.1"')}
                 ${criarCampoEdicaoHTML('Carga Horária Total (horas)', 'number', cargaHorariaTotal, 'aluno-carga-horaria-total-edit', 'step="1" min="1"')}
                 ${criarCampoEdicaoHTML('Data Inicial', 'date', dataInicial, 'aluno-data-inicial-edit')}
@@ -301,6 +317,7 @@
                     const currentDataFinal = li.dataset.dataFinal;
 
                     alunoEditavel.querySelector('#aluno-nome-edit').value = currentNome;
+                    alunoEditavel.querySelector('#aluno-ra-edit').value = li.dataset.ra;
                     alunoEditavel.querySelector('#aluno-horas-edit').value = currentHoras;
                     alunoEditavel.querySelector('#aluno-carga-horaria-total-edit').value = currentCargaHorariaTotal;
                     alunoEditavel.querySelector('#aluno-data-inicial-edit').value = currentDataInicial;
@@ -329,6 +346,7 @@
 
             alunoEditavel.querySelector('.btn-salvar').addEventListener('click', () => {
                 const novoNome = editNomeInput.value;
+                const novoRa = alunoEditavel.querySelector('#aluno-ra-edit').value;
                 const novasHoras = parseFloat(editHorasInput.value);
                 const novaCargaHorariaTotal = parseFloat(editCargaHorariaTotalInput.value);
                 const novaDataInicial = editDataInicialInput.value;
@@ -348,12 +366,14 @@
                 }
 
                 li.dataset.nome = novoNome;
+                li.dataset.ra = novoRa;
                 li.dataset.horas = novasHoras;
                 li.dataset.cargaHorariaTotal = novaCargaHorariaTotal;
                 li.dataset.dataInicial = novaDataInicial;
                 li.dataset.dataFinal = novaDataFinalCalculada;
 
                 li.querySelector('.aluno-nome').textContent = novoNome;
+                li.querySelector('.aluno-ra').textContent = novoRa;
                 li.querySelector('.aluno-horas').textContent = novasHoras.toFixed(1);
                 li.querySelector('.aluno-carga-horaria-total').textContent = `${novaCargaHorariaTotal}h`;
                 li.querySelector('.aluno-data-inicial').textContent = formatarData(novaDataInicial);
