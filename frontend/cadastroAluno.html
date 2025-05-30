@@ -19,6 +19,9 @@
                 <label for="nome">Nome:</label>
                 <input type="text" id="nome" required>
 
+                <label for="ra">RA:</label>
+                <input type="text" id="ra" required>
+
                 <label for="horas">Horas por dia:</label>
                 <input type="number" id="horas" step="0.1" min="0.1" required>
 
@@ -43,6 +46,7 @@
         <section class="lista-alunos">
             <h2>Lista de Alunos</h2>
             <button id="exportCsvButton" type="button">Exportar para CSV</button>
+            <input type="text" id="filtroAlunos" placeholder="Filtrar alunos por nome..." style="margin: 10px auto; width: 100%; max-width: 600px; padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
             <ul id="lista"></ul>
         </section>
     </main>
@@ -55,6 +59,14 @@
         const dataFinalFormInput = document.getElementById('dataFinal');
         const cargaHorariaTotalFormInput = document.getElementById('cargaHorariaTotal'); // New input
         const exportCsvButton = document.getElementById('exportCsvButton');
+        document.getElementById('filtroAlunos').addEventListener('input', function () {
+    const termo = this.value.toLowerCase();
+    document.querySelectorAll('#lista li.aluno-card').forEach(card => {
+        const nome = card.dataset.nome.toLowerCase();
+        card.style.display = nome.includes(termo) ? 'block' : 'none';
+    });
+});
+
 
         let feriados = [];
         // const TOTAL_HORAS_ESTAGIO = 240; // Removed, will be read from input
@@ -193,6 +205,7 @@
             e.preventDefault();
 
             const nome = document.getElementById('nome').value;
+            const ra = document.getElementById('ra').value;
             const horas = parseFloat(document.getElementById('horas').value);
             const cargaHorariaTotal = parseFloat(document.getElementById('cargaHorariaTotal').value);
             const dataInicial = document.getElementById('dataInicial').value;
@@ -213,6 +226,7 @@
 
             const li = document.createElement('li');
             li.className = 'aluno-card';
+            li.dataset.ra = ra;
             li.dataset.dataInicial = dataInicial;
             li.dataset.dataFinal = dataFinalCalculada;
             li.dataset.horas = horas;
@@ -233,7 +247,8 @@
                 <div><strong>Dias úteis:</strong> <span class="dias-uteis"></span></div>
                 <div><strong>Total horas (real):</strong> <span class="total-horas"></span></div>
                 <div class="aluno-feriados-info"><strong>Feriados no período:</strong> <span class="feriados-lista">-</span></div>
-            `;
+                <div><strong>RA:</strong> <span class="aluno-ra">${ra}</span></div>
+                `;
 
             const alunoAcoes = document.createElement('div');
             alunoAcoes.className = 'aluno-acoes';
