@@ -22,6 +22,9 @@
                 <label for="horas">Horas por dia:</label>
                 <input type="number" id="horas" step="0.1" min="0.1" required>
 
+                <label for="cargaHorariaTotal">Carga Horária Total do Estágio (horas):</label>
+                <input type="number" id="cargaHorariaTotal" step="1" min="1" value="240" required>
+
                 <label for="dataInicial">Data Inicial:</label>
                 <input type="date" id="dataInicial" required>
 
@@ -50,10 +53,11 @@
         const dataInicialFormInput = document.getElementById('dataInicial');
         const horasFormInput = document.getElementById('horas');
         const dataFinalFormInput = document.getElementById('dataFinal');
+        const cargaHorariaTotalFormInput = document.getElementById('cargaHorariaTotal'); // New input
         const exportCsvButton = document.getElementById('exportCsvButton');
 
         let feriados = [];
-        const TOTAL_HORAS_ESTAGIO = 240;
+        // const TOTAL_HORAS_ESTAGIO = 240; // Removed, will be read from input
 
         async function carregarFeriados() {
             try {
@@ -61,8 +65,7 @@
                 if (!response.ok) throw new Error('Erro HTTP: ' + response.status);
                 feriados = await response.json();
                 console.log('Feriados carregados:', feriados);
-                // Se houver campos preenchidos que dependem de feriados, recalcular Data Final
-                if (dataInicialFormInput.value && horasFormInput.value) {
+                if (dataInicialFormInput.value && horasFormInput.value && cargaHorariaTotalFormInput.value) {
                     atualizarCalculoDataFinalPrincipal();
                 }
             } catch (error) {
@@ -86,8 +89,8 @@
             }
         }
 
-        function calcularDataFinalComBaseEmHoras(dataInicialStr, horasPorDiaAluno, totalHorasEstagio = TOTAL_HORAS_ESTAGIO) {
-            if (!dataInicialStr || isNaN(horasPorDiaAluno) || horasPorDiaAluno <= 0) {
+        function calcularDataFinalComBaseEmHoras(dataInicialStr, horasPorDiaAluno, totalHorasEstagio) {
+            if (!dataInicialStr || isNaN(horasPorDiaAluno) || horasPorDiaAluno <= 0 || isNaN(totalHorasEstagio) || totalHorasEstagio <=0) {
                 return null;
             }
 
@@ -96,10 +99,10 @@
 
             let horasCumpridas = 0;
             const datasFeriadosISO = new Set(feriados.map(f => f.date));
-            let diasDecorridos = 0; // Safety break counter
+            let diasDecorridos = 0;
 
             while (horasCumpridas < totalHorasEstagio) {
-                const diaSemana = dataAtual.getUTCDay(); // 0 (Dom) a 6 (Sab)
+                const diaSemana = dataAtual.getUTCDay();
                 const dataISO = dataAtual.toISOString().split('T')[0];
 
                 if (diaSemana !== 0 && diaSemana !== 6 && !datasFeriadosISO.has(dataISO)) {
@@ -111,8 +114,8 @@
                 }
                 
                 diasDecorridos++;
-                if (diasDecorridos > (365 * 3)) { // Safety break: 3 anos
-                    console.error("Cálculo da data final excedeu o limite de dias (3 anos). Verifique os parâmetros.");
+                if (diasDecorridos > (365 * 5)) { 
+                    console.error("Cálculo da data final excedeu o limite de dias (5 anos). Verifique os parâmetros.");
                     return null; 
                 }
             }
@@ -122,12 +125,14 @@
         function atualizarCalculoDataFinalPrincipal() {
             const dataInicialVal = dataInicialFormInput.value;
             const horasVal = parseFloat(horasFormInput.value);
-            const dataFinalCalculada = calcularDataFinalComBaseEmHoras(dataInicialVal, horasVal);
+            const cargaHorariaTotalVal = parseFloat(cargaHorariaTotalFormInput.value);
+            const dataFinalCalculada = calcularDataFinalComBaseEmHoras(dataInicialVal, horasVal, cargaHorariaTotalVal);
             dataFinalFormInput.value = dataFinalCalculada || '';
         }
 
         dataInicialFormInput.addEventListener('change', atualizarCalculoDataFinalPrincipal);
         horasFormInput.addEventListener('input', atualizarCalculoDataFinalPrincipal);
+        cargaHorariaTotalFormInput.addEventListener('input', atualizarCalculoDataFinalPrincipal);
 
 
         function calcularDiasUteisEntreDatas(dataInicialStr, dataFinalStr) {
@@ -189,26 +194,30 @@
 
             const nome = document.getElementById('nome').value;
             const horas = parseFloat(document.getElementById('horas').value);
+            const cargaHorariaTotal = parseFloat(document.getElementById('cargaHorariaTotal').value);
             const dataInicial = document.getElementById('dataInicial').value;
-            const dataFinalCalculada = document.getElementById('dataFinal').value; // Já está calculada e no formato YYYY-MM-DD
+            const dataFinalCalculada = document.getElementById('dataFinal').value;
 
             if (!dataFinalCalculada) {
-                alert('Não foi possível calcular a Data Final. Verifique a Data Inicial e Horas por dia.');
+                alert('Não foi possível calcular a Data Final. Verifique a Data Inicial, Horas por dia e Carga Horária Total.');
                 return;
             }
             if (horas <= 0) {
                 alert('As horas por dia devem ser um valor positivo.');
                 return;
             }
-
+            if (isNaN(cargaHorariaTotal) || cargaHorariaTotal <=0) {
+                alert('A Carga Horária Total deve ser um valor positivo.');
+                return;
+            }
 
             const li = document.createElement('li');
             li.className = 'aluno-card';
-            li.dataset.dataInicial = dataInicial; // Store raw data for editing
+            li.dataset.dataInicial = dataInicial;
             li.dataset.dataFinal = dataFinalCalculada;
             li.dataset.horas = horas;
             li.dataset.nome = nome;
-
+            li.dataset.cargaHorariaTotal = cargaHorariaTotal;
 
             const alunoInfo = document.createElement('div');
             alunoInfo.className = 'aluno-info';
@@ -218,10 +227,11 @@
             alunoDados.innerHTML = `
                 <div><strong>Nome:</strong> <span class="aluno-nome">${nome}</span></div>
                 <div><strong>Horas/dia:</strong> <span class="aluno-horas">${horas.toFixed(1)}</span></div>
+                <div><strong>Carga Total (config.):</strong> <span class="aluno-carga-horaria-total">${cargaHorariaTotal}h</span></div>
                 <div><strong>Início:</strong> <span class="aluno-data-inicial">${formatarData(dataInicial)}</span></div>
                 <div><strong>Término (calc.):</strong> <span class="aluno-data-final">${formatarData(dataFinalCalculada)}</span></div>
                 <div><strong>Dias úteis:</strong> <span class="dias-uteis"></span></div>
-                <div><strong>Total horas (aprox.):</strong> <span class="total-horas"></span></div>
+                <div><strong>Total horas (real):</strong> <span class="total-horas"></span></div>
                 <div class="aluno-feriados-info"><strong>Feriados no período:</strong> <span class="feriados-lista">-</span></div>
             `;
 
@@ -243,6 +253,7 @@
             alunoEditavel.innerHTML = `
                 ${criarCampoEdicaoHTML('Nome', 'text', nome, 'aluno-nome-edit')}
                 ${criarCampoEdicaoHTML('Horas por dia', 'number', horas, 'aluno-horas-edit', 'step="0.1" min="0.1"')}
+                ${criarCampoEdicaoHTML('Carga Horária Total (horas)', 'number', cargaHorariaTotal, 'aluno-carga-horaria-total-edit', 'step="1" min="1"')}
                 ${criarCampoEdicaoHTML('Data Inicial', 'date', dataInicial, 'aluno-data-inicial-edit')}
                 ${criarCampoEdicaoHTML('Data Final (calculada)', 'date', dataFinalCalculada, 'aluno-data-final-edit', 'readonly')}
                 <button type="button" class="btn-salvar">Salvar</button>
@@ -251,7 +262,7 @@
             li.append(alunoInfo, alunoEditavel);
             lista.appendChild(li);
             
-            atualizarInfoCard(li, dataInicial, dataFinalCalculada, horas);
+            atualizarInfoCard(li, dataInicial, dataFinalCalculada, horas, cargaHorariaTotal);
 
             form.reset();
             dataFinalFormInput.value = '';
@@ -267,64 +278,73 @@
                 alunoEditavel.classList.toggle('ativo', editando);
                 btnEditar.innerHTML = editando ? '<i class="fas fa-times"></i>' : '<i class="fas fa-pencil-alt"></i>';
                 btnEditar.title = editando ? 'Cancelar Edição' : 'Editar';
-                if(editando) { // Popular campos de edição com os valores atuais do card
-                    const currentNome = li.querySelector('.aluno-nome').textContent;
-                    const currentHoras = parseFloat(li.querySelector('.aluno-horas').textContent);
-                    // Para datas, precisamos do formato YYYY-MM-DD, que está no dataset
+                if(editando) { 
+                    const currentNome = li.dataset.nome;
+                    const currentHoras = parseFloat(li.dataset.horas);
+                    const currentCargaHorariaTotal = parseFloat(li.dataset.cargaHorariaTotal);
                     const currentDataInicial = li.dataset.dataInicial;
                     const currentDataFinal = li.dataset.dataFinal;
 
                     alunoEditavel.querySelector('#aluno-nome-edit').value = currentNome;
                     alunoEditavel.querySelector('#aluno-horas-edit').value = currentHoras;
+                    alunoEditavel.querySelector('#aluno-carga-horaria-total-edit').value = currentCargaHorariaTotal;
                     alunoEditavel.querySelector('#aluno-data-inicial-edit').value = currentDataInicial;
-                    alunoEditavel.querySelector('#aluno-data-final-edit').value = currentDataFinal; // Preenche o readonly tb
+                    alunoEditavel.querySelector('#aluno-data-final-edit').value = currentDataFinal;
                 }
             });
             
             const editNomeInput = alunoEditavel.querySelector('#aluno-nome-edit');
             const editHorasInput = alunoEditavel.querySelector('#aluno-horas-edit');
+            const editCargaHorariaTotalInput = alunoEditavel.querySelector('#aluno-carga-horaria-total-edit');
             const editDataInicialInput = alunoEditavel.querySelector('#aluno-data-inicial-edit');
-            const editDataFinalInput = alunoEditavel.querySelector('#aluno-data-final-edit'); // readonly
+            const editDataFinalInput = alunoEditavel.querySelector('#aluno-data-final-edit');
 
             function recalcularEAtualizarDataFinalEdit() {
                 const di = editDataInicialInput.value;
                 const h = parseFloat(editHorasInput.value);
-                const dfCalculada = calcularDataFinalComBaseEmHoras(di, h);
+                const cht = parseFloat(editCargaHorariaTotalInput.value);
+                const dfCalculada = calcularDataFinalComBaseEmHoras(di, h, cht);
                 editDataFinalInput.value = dfCalculada || '';
             }
 
             editHorasInput.addEventListener('input', recalcularEAtualizarDataFinalEdit);
             editDataInicialInput.addEventListener('change', recalcularEAtualizarDataFinalEdit);
+            editCargaHorariaTotalInput.addEventListener('input', recalcularEAtualizarDataFinalEdit);
+
 
             alunoEditavel.querySelector('.btn-salvar').addEventListener('click', () => {
                 const novoNome = editNomeInput.value;
                 const novasHoras = parseFloat(editHorasInput.value);
+                const novaCargaHorariaTotal = parseFloat(editCargaHorariaTotalInput.value);
                 const novaDataInicial = editDataInicialInput.value;
-                const novaDataFinalCalculada = editDataFinalInput.value; // Valor do campo readonly
+                const novaDataFinalCalculada = editDataFinalInput.value;
 
                 if (!novaDataFinalCalculada) {
-                    alert('Erro ao calcular Data Final na edição. Verifique Data Inicial e Horas.');
+                    alert('Erro ao calcular Data Final na edição. Verifique Data Inicial, Horas e Carga Horária Total.');
                     return;
                 }
                 if (novasHoras <= 0) {
                     alert('Horas por dia devem ser positivas na edição.');
                     return;
                 }
+                if (isNaN(novaCargaHorariaTotal) || novaCargaHorariaTotal <=0) {
+                    alert('Carga Horária Total na edição deve ser um valor positivo.');
+                    return;
+                }
 
-
-                // Atualiza dataset do li
                 li.dataset.nome = novoNome;
                 li.dataset.horas = novasHoras;
+                li.dataset.cargaHorariaTotal = novaCargaHorariaTotal;
                 li.dataset.dataInicial = novaDataInicial;
                 li.dataset.dataFinal = novaDataFinalCalculada;
 
-                // Atualiza visualização principal
                 li.querySelector('.aluno-nome').textContent = novoNome;
                 li.querySelector('.aluno-horas').textContent = novasHoras.toFixed(1);
+                li.querySelector('.aluno-carga-horaria-total').textContent = `${novaCargaHorariaTotal}h`;
                 li.querySelector('.aluno-data-inicial').textContent = formatarData(novaDataInicial);
                 li.querySelector('.aluno-data-final').textContent = formatarData(novaDataFinalCalculada);
                 
-                atualizarInfoCard(li, novaDataInicial, novaDataFinalCalculada, novasHoras);
+                atualizarInfoCard(li, novaDataInicial, novaDataFinalCalculada, novasHoras, novaCargaHorariaTotal);
 
                 editando = false;
                 alunoEditavel.classList.remove('ativo');
@@ -341,12 +361,13 @@
                 </div>`;
         }
         
-        function atualizarInfoCard(cardLi, dataInicial, dataFinal, horasDia) {
+        function atualizarInfoCard(cardLi, dataInicial, dataFinal, horasDia, cargaHorariaTotalConfigurada) {
             const diasUteis = calcularDiasUteisEntreDatas(dataInicial, dataFinal);
-            const totalHoras = (diasUteis * horasDia).toFixed(1);
+            const totalHorasReal = (diasUteis * horasDia).toFixed(1);
 
+            cardLi.querySelector('.aluno-carga-horaria-total').textContent = `${cargaHorariaTotalConfigurada}h`;
             cardLi.querySelector('.dias-uteis').textContent = diasUteis;
-            cardLi.querySelector('.total-horas').textContent = totalHoras;
+            cardLi.querySelector('.total-horas').textContent = totalHorasReal;
             atualizarDisplayFeriados(cardLi, dataInicial, dataFinal);
         }
 
@@ -357,29 +378,27 @@
                 return;
             }
 
-            let csvContent = "Nome,Horas por Dia,Data Inicial,Data Final,Dias Úteis,Total Horas,Feriados no Período\n";
+            let csvContent = "Nome,Horas por Dia,Carga Horária Total Config.,Data Inicial,Data Final Calc.,Dias Úteis,Total Horas Real,Feriados no Período\n";
 
             alunosCards.forEach(card => {
-                const nome = card.querySelector('.aluno-nome').textContent;
-                const horas = card.querySelector('.aluno-horas').textContent;
-                // As datas já estão formatadas como DD/MM/YYYY na visualização. Para CSV, YYYY-MM-DD pode ser melhor.
-                // Usaremos as que estão no dataset para consistência.
-                const dataInicial = card.dataset.dataInicial; // YYYY-MM-DD
-                const dataFinal = card.dataset.dataFinal;   // YYYY-MM-DD
+                const nome = card.dataset.nome; 
+                const horas = card.dataset.horas;
+                const cargaHorariaTotalCsv = card.dataset.cargaHorariaTotal;
+                const dataInicial = card.dataset.dataInicial; 
+                const dataFinal = card.dataset.dataFinal;   
                 const diasUteis = card.querySelector('.dias-uteis').textContent;
                 const totalHoras = card.querySelector('.total-horas').textContent;
                 
                 const feriadosItens = card.querySelectorAll('.feriados-lista .feriado-item');
                 let feriadosStr = "Nenhum";
                 if (feriadosItens.length > 0) {
-                    feriadosStr = Array.from(feriadosItens).map(item => item.title || item.textContent).join('; '); // Usar o title para nome completo
+                    feriadosStr = Array.from(feriadosItens).map(item => item.title || item.textContent).join('; '); 
                 }
 
-
-                csvContent += `"${nome}","${horas}","${formatarData(dataInicial)}","${formatarData(dataFinal)}","${diasUteis}","${totalHoras}","${feriadosStr}"\n`;
+                csvContent += `"${nome}","${horas}","${cargaHorariaTotalCsv}","${formatarData(dataInicial)}","${formatarData(dataFinal)}","${diasUteis}","${totalHoras}","${feriadosStr}"\n`;
             });
 
-            const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' }); // Adiciona BOM para Excel
+            const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' }); 
             const link = document.createElement("a");
             if (link.download !== undefined) {
                 const url = URL.createObjectURL(blob);
@@ -393,7 +412,6 @@
                 alert("Seu navegador não suporta a funcionalidade de download automático.");
             }
         });
-
 
         document.addEventListener('DOMContentLoaded', carregarFeriados);
     </script>
