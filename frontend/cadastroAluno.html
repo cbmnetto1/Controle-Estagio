@@ -46,6 +46,7 @@
         <section class="lista-alunos">
             <h2>Lista de Alunos</h2>
             <button id="exportCsvButton" type="button">Exportar para CSV</button>
+            <button id="ordenarAlunosBtn" type="button">Ordenar por Nome (A–Z)</button>
             <input type="text" id="filtroAlunos" placeholder="Filtrar alunos por nome..." style="margin: 10px auto; width: 100%; max-width: 600px; padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
             <input type="text" id="filtroRA" placeholder="Filtrar alunos por RA..." style="margin: 10px auto; width: 100%; max-width: 600px; padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
             <ul id="lista"></ul>
@@ -61,6 +62,26 @@
     const dataFinalFormInput = document.getElementById('dataFinal');
     const cargaHorariaTotalFormInput = document.getElementById('cargaHorariaTotal');
     const exportCsvButton = document.getElementById('exportCsvButton');
+
+    const ordenarAlunosBtn = document.getElementById('ordenarAlunosBtn');
+let ordemAscendente = true;
+
+ordenarAlunosBtn.addEventListener('click', () => {
+    const cards = Array.from(lista.querySelectorAll('li.aluno-card'));
+
+    cards.sort((a, b) => {
+        const nomeA = a.dataset.nome.toLowerCase();
+        const nomeB = b.dataset.nome.toLowerCase();
+        return ordemAscendente ? nomeA.localeCompare(nomeB) : nomeB.localeCompare(nomeA);
+    });
+
+    lista.innerHTML = '';
+    cards.forEach(card => lista.appendChild(card));
+
+    ordemAscendente = !ordemAscendente;
+    ordenarAlunosBtn.textContent = ordemAscendente ? 'Ordenar por Nome (A–Z)' : 'Ordenar por Nome (Z–A)';
+});
+
 
     
     function aplicarFiltros() {
