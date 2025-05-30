@@ -80,36 +80,7 @@
       });
     });
 
-    const emailInput = document.getElementById('email');
-    const passwordInput = document.getElementById('password');
-    const loginButton = document.getElementById('loginButton');
-    const loginError = document.getElementById('loginError');
-
-    // Inicia o botão como desativado
-    loginButton.disabled = true;
-
-    // Função para verificar campos
-    function checkFields() {
-      const email = emailInput.value.trim();
-      const password = passwordInput.value.trim();
-      loginButton.disabled = !(email && password);
-      
-      // Esconde mensagem de erro quando começa a digitar
-      if(email || password) {
-        loginError.style.display = 'none';
-      }
-    }
-
-    // Ouvintes de evento
-    emailInput.addEventListener('input', checkFields);
-    passwordInput.addEventListener('input', checkFields);
-
-    // Redirecionamento (seu código existente)
-    loginButton.addEventListener('click', function() {
-      if (!loginButton.disabled) {
-        window.location.href = 'telaAPI.html';
-      }
-    });
+   
   </script>
 </body>
 </html>
