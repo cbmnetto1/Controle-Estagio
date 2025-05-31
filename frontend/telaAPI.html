@@ -1,10 +1,11 @@
-<!DOCTYPE html>
-<html lang="pt-br">
+ <!DOCTYPE html>
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Adicionar Feriado</title>
   <link rel="stylesheet" href="cssProject/desine.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
 </head>
 <body>
 
@@ -13,74 +14,63 @@
     <h1>CETG</h1>
   </header>
 
-  <!-- Conteúdo -->
-  <div class="container">
-    <div class="card">
-      <h3 class="card-title">Adicionar Feriado</h3>
+  <!-- Conteúdo principal -->
+  <main>
+    <section class="form-container">
+      <h2 class="form-title">Adicionar Feriado</h2>
       <form id="feriadoForm">
-        <div class="input-group">
-          <label for="name">Nome do Feriado</label>
-          <input type="text" id="name" name="name" placeholder="Ex: Natal" required />
-        </div>
-        <div class="input-group">
-          <label for="date">Data do Feriado</label>
-          <input type="date" id="date" name="date" required />
-        </div>
+        <label for="name">Nome do Feriado:</label>
+        <input type="text" id="name" name="name" placeholder="Ex: Natal" required />
+
+        <label for="date">Data do Feriado:</label>
+        <input type="date" id="date" name="date" required />
+
         <button type="submit" class="btn">Salvar Feriado</button>
+
         <div class="success-message" id="successMsg">Feriado salvo com sucesso!</div>
         <div class="error-message" id="errorMsg">Erro ao salvar feriado. Tente novamente.</div>
       </form>
-      <div style="text-align: center; margin-top: 15px; font-size: 12px;">
-        <a href="cadastroAluno.html" style="color: #666; text-decoration: underline;">
-          Cadastro de alunos
-        </a>
-    </div>
-  </div>
+
+      <div style="text-align: center; margin-top: 15px; font-size: 13px;">
+        <a href="cadastroAluno.html">Cadastro de Alunos</a>
+      </div>
+    </section>
+  </main>
 
   <script>
-    // Pega os elementos da página para manipulação
     const form = document.getElementById('feriadoForm');
     const successMsg = document.getElementById('successMsg');
     const errorMsg = document.getElementById('errorMsg');
-  
-    // Escuta o envio do formulário
-    form.addEventListener('submit', function (e) {
-      e.preventDefault(); // Evita o recarregamento da página
-  
-      // Coleta os dados preenchidos no formulário
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+
       const name = document.getElementById('name').value;
       const date = document.getElementById('date').value;
 
-      fetch('http://localhost:3000/api/feriados', {
-        method: 'POST', // Envia os dados com método POST
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          name: name,
-          date: date  
-        })
-      })
-      .then(response => {
-        // Se a resposta for sucesso (status 200–299), mostra mensagem de sucesso
-        if (response.ok) {
-          successMsg.style.display = 'block';
-          errorMsg.style.display = 'none';
-          form.reset(); // Limpa o formulário
-        } else {
-          return response.json().then(data => {
-            throw new Error(data.message || 'Erro na resposta da API');
-          });
+      try {
+        const response = await fetch('http://localhost:3000/api/feriados', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ name, date })
+        });
+
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.message || 'Erro ao salvar feriado.');
         }
-      })
-      .catch(error => {
+
+        successMsg.style.display = 'block';
+        errorMsg.style.display = 'none';
+        form.reset();
+      } catch (error) {
         successMsg.style.display = 'none';
         errorMsg.textContent = error.message;
         errorMsg.style.display = 'block';
-      });
+      }
     });
-
-   
   </script>
 </body>
 </html>

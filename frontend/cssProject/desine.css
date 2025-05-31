@@ -1,11 +1,14 @@
-/* ===================== GERAL ===================== */
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background-color: #fff;
-}
+ /* ============== GERAL ==================== */
+ @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
 
-/* ===================== TOPO / NAVBAR / HEADER ===================== */
+ body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background-color: #fff;
+    color: #333;
+ }
+
+ /* ===================== TOPO / NAVBAR / HEADER ===================== */
 .top-bar,
 header,
 .navbar {
@@ -16,7 +19,7 @@ header,
     font-weight: bold;
 }
 
-header {
+.header {
     background-color: #600000;
     padding: 10px 0;
 }
@@ -26,24 +29,8 @@ header h1 {
     font-size: 24px;
 }
 
-.navbar {
-    display: flex;
-    align-items: center;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-}
-
-.menu-icon {
-    font-size: 20px;
-    margin-right: 10px;
-    cursor: pointer;
-}
-
-.title {
-    flex: 1;
-    text-align: center;
-}
-
 /* ===================== CONTAINERS GERAIS ===================== */
+
 main,
 .login-container,
 .container {
@@ -51,6 +38,7 @@ main,
     flex-direction: column;
     align-items: center;
     margin-top: 30px;
+
 }
 
 .login-container {
@@ -60,42 +48,37 @@ main,
 .form-container,
 .form-box,
 .card {
-    background-color: #f9f0ff;
-    padding: 20px 30px;
-    border-radius: 15px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    width: 300px;
-    max-width: 400px;
+    background-color: #fdfcff;
+    padding: 30px 40px;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    width: 100%;
+    max-width: 550px;
     border: 1px solid #e0e0e0;
 }
 
-/* ===================== TELA DE LOGIN ===================== */
-body.login-page {
-    background-image: url('https://portal.unicap.br/documents/475537/1713337/22_07_2021_17_46_48.jpg/daaf5834-701a-b2b4-07ea-99f86c0bf888?t=1628540844766');
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-    background-repeat: no-repeat;
-    min-height: 100vh;
-}
-.form-box {
-    background-color: rgba(249, 240, 255, 0.90); /* Cor original com 85% de opacidade */
-    backdrop-filter: blur(5px); /* Efeito de desfoque sutil */
-    border: 1px solid rgba(255, 255, 255, 0.3); /* Borda sutil */
+/* ===================== TÍTULO DO FORMULÁRIO ===================== */
+
+.form-title {
+    text-align: center;
+    font-size: 22px;
+    margin-bottom: 20px;
+    color: #4b0082;
+    font-weight: bold;
 }
 
-/* Fallback para navegadores antigos */
-@supports not (backdrop-filter: blur(5px)) {
-    .form-box {
-        background-color: rgba(249, 240, 255, 0.92); /* Um pouco mais opaco */
-    }
-}
-.hidden {
-    display: none !important;
-}
+/* ===================== BOTÕES GRUPADOS ===================== */
 
+.btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+}
 
 /* ===================== FORMULÁRIOS ===================== */
+
 form label,
 label {
     font-size: 14px;
@@ -119,20 +102,19 @@ form input {
 
 /* ===================== BOTÕES PADRÃO ===================== */
 
-input[type="text"],
-input[type="date"],
-input[type="email"],
-input[type="password"],
-input[type="number"],
 button,
 .btn,
 #loginButton {
     width: 100%;
-    padding: 10px 12px; /* Mesmo padding dos inputs */
+    padding: 10px 12px;
     margin: 8px 0;
     border-radius: 5px;
     font-size: 14px;
-    box-sizing: border-box; /* Mantém largura consistente incluindo padding */
+    box-sizing: border-box;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
 }
 
 /* Estilo base para todos os botões (exceto login) */
@@ -140,10 +122,6 @@ button:not(#loginButton),
 .btn {
     background-color: #c4a44a;
     color: white;
-    font-weight: bold;
-    border: none;
-    cursor: pointer;
-    transition: background-color 0.3s;
 }
 
 button:hover:not(#loginButton),
@@ -151,17 +129,11 @@ button:hover:not(#loginButton),
     background-color: #b5973f;
 }
 
-/* ===================== BOTÃO DE LOGIN ESPECIAL ===================== */
-#loginButton {
-    border: none;
-    font-weight: bold;
-    transition: background-color 0.3s;
-    margin-top: 10px;
-}
+/* ===================== LOGIN BUTTON ===================== */
 
 #loginButton:enabled {
     background-color: #c4a44a;
-    color: white;
+    color:white;
 }
 
 #loginButton:disabled {
@@ -193,40 +165,35 @@ button:hover:not(#loginButton),
 #lista {
     display: flex;
     flex-direction: column;
-    align-items: center; 
+    align-items: center;
     gap: 15px;
     padding: 0;
     margin: 0 auto;
-    max-width: 650px; /* Largura máxima dos cards */
+    max-width: 650px;
 }
 
 #lista li {
     background: #ffffff;
     border-radius: 10px;
     padding: 15px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
     list-style: none;
     transition: all 0.3s ease;
     border: 1px solid #e0e0e0;
-    width: 100%; 
-    max-width: 500px; 
+    width: 100%;
+    max-width: 500px;
 }
 
 #lista li:hover {
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.15);
 }
 
-/* Modo visualização (padrão) */
+/* ALUNO CARD */
+
 .aluno-info {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 8px;
-}
-
-.aluno-dados {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
 }
 
 .aluno-dados div {
@@ -249,35 +216,10 @@ button:hover:not(#loginButton),
     align-self: center;
 }
 
-/* Botões de ação */
-.btn-editar {
-    background-color: #6a0dad;
-    color: white;
-    border: none;
-    border-radius: 50%;
-    width: 32px;
-    height: 32px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    transition: all 0.3s;
-}
+/* BOTÕES DE AÇÃO */
 
-.btn-editar:hover {
-    background-color: #551a8b;
-    transform: scale(1.1);
-}
-
-
-.btn-editar i {
-    line-height: 1; 
-}
-
+.btn-editar,
 .btn-remover {
-    background-color: #e74c3c;
-    color: white;
     border: none;
     border-radius: 50%;
     width: 32px;
@@ -288,11 +230,6 @@ button:hover:not(#loginButton),
     justify-content: center;
     font-size: 14px;
     transition: all 0.3s;
-}
-
-.btn-remover:hover {
-    background-color: #c0392b;
-    transform: scale(1.1);
 }
 
 .btn-editar {
@@ -315,10 +252,11 @@ button:hover:not(#loginButton),
     transform: scale(1.1);
 }
 
-/* Modo edição (quando ativado) */
+/* MODO EDIÇÃO */
+
 .aluno-editavel {
-    display: none; /* Escondido por padrão */
-    grid-template-columns: 1fr;
+    display: none;
+    grid-template-cloumns: 1fr;
     gap: 10px;
     margin-top: 10px;
     padding-top: 10px;
@@ -343,31 +281,16 @@ button:hover:not(#loginButton),
     font-size: 14px;
 }
 
-/* Destaques */
-.dias-uteis, 
+/* DESTAQUES */
+
+.dias-uteis,
 .total-horas {
     font-weight: bold;
     color: #4b0082;
 }
 
-/* Responsividade */
-@media (max-width: 768px) {
-    #lista {
-        grid-template-columns: 1fr;
-    }
-}
+/* MENSAGENS */
 
-/* ===================== COMPONENTES VISUAIS ===================== */
-.logo {
-    margin-bottom: 20px;
-    text-align: center;
-}
-
-.logo img {
-    height: 60px;
-}
-
-/* ===================== MENSAGENS ===================== */
 .success-message {
     color: green;
     margin-top: 10px;
@@ -381,32 +304,35 @@ button:hover:not(#loginButton),
     font-size: 14px;
 }
 
-/* ===================== LINKS ===================== */
-.forgot {
-    text-align: center;
-    margin-top: 10px;
-}
+/* LINKS */
 
-.forgot a {
-    color: #000;
+a {
+    color: #6a0dad;
     text-decoration: none;
-    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.3s;
 }
 
-.forgot a:hover {
+a:hover {
+    color: #4b0082;
     text-decoration: underline;
 }
 
-/* ===================== RESPONSIVIDADE ===================== */
-@media (max-width: 480px) {
+/* RESPONSIVIDADE */
+
+@media (max-width: 768px) {
     .form-container,
     .form-box,
     .card {
         width: 90%;
-        padding: 15px;
+        padding: 20px;
     }
-    
+
     header h1 {
         font-size: 20px;
+    }
+
+    #lista {
+        grid-template-columns: 1fr;
     }
 }
