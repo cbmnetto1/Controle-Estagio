@@ -63,7 +63,7 @@ main,
     text-align: center;
     font-size: 22px;
     margin-bottom: 20px;
-    color: #4b0082;
+    color: #000;
     font-weight: bold;
 }
 
@@ -233,7 +233,7 @@ button:hover:not(#loginButton),
 }
 
 .btn-editar {
-    background-color: #6a0dad;
+    background-color: #000;
     color: white;
 }
 
@@ -243,7 +243,7 @@ button:hover:not(#loginButton),
 }
 
 .btn-editar:hover {
-    background-color: #551a8b;
+    background-color: #222;
     transform: scale(1.1);
 }
 
@@ -286,7 +286,7 @@ button:hover:not(#loginButton),
 .dias-uteis,
 .total-horas {
     font-weight: bold;
-    color: #4b0082;
+    color: #000;
 }
 
 /* MENSAGENS */
@@ -307,14 +307,14 @@ button:hover:not(#loginButton),
 /* LINKS */
 
 a {
-    color: #6a0dad;
+    color: #000;
     text-decoration: none;
     font-weight: 500;
     transition: color 0.3s;
 }
 
 a:hover {
-    color: #4b0082;
+    color: #333;
     text-decoration: underline;
 }
 
