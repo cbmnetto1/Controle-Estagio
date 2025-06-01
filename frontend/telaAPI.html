@@ -1,76 +1,75 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Adicionar Feriado</title>
-  <link rel="stylesheet" href="cssProject/desine.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Adicionar Feriado</title>
+    <link rel="stylesheet" href="cssProject/desine.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    
 
-  <!-- Barra superior -->
-  <header>
-    <h1>CETG</h1>
-  </header>
+    <header>
+      <h1>CETG</h1>
+    </header>
+    <main>
+      <section class="form-container">
+        <h2 class="form-title">Adicionar Feriado</h2>
+        <form id="feriadoForm">
+          <label for="name">Nome do Feriado:</label>
+          <input type="text" id="name" name="name" placeholder="Ex: Natal" required />
 
-  <!-- Conteúdo principal -->
-  <main>
-    <section class="form-container">
-      <h2 class="form-title">Adicionar Feriado</h2>
-      <form id="feriadoForm">
-        <label for="name">Nome do Feriado:</label>
-        <input type="text" id="name" name="name" placeholder="Ex: Natal" required />
+          <label for="date">Data do Feriado:</label>
+          <input type="date" id="date" name="date" required />
 
-        <label for="date">Data do Feriado:</label>
-        <input type="date" id="date" name="date" required />
+          <button type="submit" class="btn">Salvar Feriado</button>
 
-        <button type="submit" class="btn">Salvar Feriado</button>
+          <div class="success-message" id="successMsg">Feriado salvo com sucesso!</div>
+          <div class="error-message" id="errorMsg">Erro ao salvar feriado. Tente novamente.</div>
 
-        <div class="success-message" id="successMsg">Feriado salvo com sucesso!</div>
-        <div class="error-message" id="errorMsg">Erro ao salvar feriado. Tente novamente.</div>
-      </form>
+        </form>
 
-      <div style="text-align: center; margin-top: 15px; font-size: 13px;">
-        <a href="cadastroAluno.html">Cadastro de Alunos</a>
-      </div>
-    </section>
-  </main>
+        <div style="text-align: center; margin-top: 15px; font-size: 13px;">
+          <a href="cadastroAluno.html">Cadastro de Alunos</a>
+        </div>
+      </section>
+    </main>
 
-  <script>
-    const form = document.getElementById('feriadoForm');
-    const successMsg = document.getElementById('successMsg');
-    const errorMsg = document.getElementById('errorMsg');
+    <script>
+      const form = document.getElementById('feriadoForm');
+      const successMsg = document.getElementById('successMsg');
+      const errorMsg = document.getElementById('errorMsg');
 
-    form.addEventListener('submit', async function (e) {
-      e.preventDefault();
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
 
-      const name = document.getElementById('name').value;
-      const date = document.getElementById('date').value;
+        const name = document.getElementById('name').value;
+        const date = document.getElementById('date').value;
 
-      try {
-        const response = await fetch('http://localhost:3000/api/feriados', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ name, date })
-        });
+        try {
+          const response = await fetch('http://localhost:3000/api/feriados', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'applications/json'
+            },
+            body: JSON.stringify({name,date})
+          });
 
-        if (!response.ok) {
-          const data = await response.json();
-          throw new Error(data.message || 'Erro ao salvar feriado.');
+          if (!response.ok) {
+            const data = await response.json();
+            throw new Error(data.message || 'Erro ao salvar feriado.');
+          }
+
+          successMsg.style.display = 'block';
+          errorMsg.style.display = 'none';
+          form.reset();
+        } catch (error) {
+          successMsg.style.display = 'none';
+          errorMsg.textContent = error.message;
+          errorMsg.style.display = 'block';
         }
-
-        successMsg.style.display = 'block';
-        errorMsg.style.display = 'none';
-        form.reset();
-      } catch (error) {
-        successMsg.style.display = 'none';
-        errorMsg.textContent = error.message;
-        errorMsg.style.display = 'block';
-      }
-    });
-  </script>
-</body>
+      });
+    </script>
+  </body>
 </html>
