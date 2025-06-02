@@ -48,4 +48,4 @@ Marcos Jose Canejo Estevão de Azevedo
 
 Alunos: 
  --
- Antonio Henrique Fernandes ,Celso Bezerra de Mello Neto , Gregório de Albuquerque Borba Cavalcanti, Henrique Guerra Gonçalves de Azevedo , Henrique Rojas Moreno de Almeida e Ivo Guilherme Fonseca.
+ Antonio Henrique Fernandes, Celso Bezerra de Mello Netto, Gregório de Albuquerque Borba Cavalcanti, Henrique Guerra Gonçalves de Azevedo, Henrique Rojas Moreno de Almeida e Ivo Guilherme Fonseca.

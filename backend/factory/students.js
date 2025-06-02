@@ -4,14 +4,19 @@ export default function createStudentRoutes(studentHandler) {
   const router = express.Router();
 
   router.get('/', (req, res) => {
-    res.json(studentHandler.read());
+    try {
+      const students = studentHandler.read();
+      res.json(students);
+    } catch {
+      res.status(500).json({ error: 'Erro ao ler lista de alunos' });
+    }
   });
 
   router.post('/', (req, res) => {
-    const { name, hours, initialDate, finalDate } = req.body;
+    const { name, ra, hours, initialDate } = req.body;
 
-    if (!name || !hours || !initialDate || !finalDate) {
-      return res.status(400).json({ error: 'Todos os campos são obrigatórios' });
+    if (!name || !ra || !hours || !initialDate) {
+      return res.status(400).json({ error: 'Preencha os campos necessários' });
     }
 
     const students = studentHandler.read();
