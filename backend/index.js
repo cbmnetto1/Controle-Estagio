@@ -3,6 +3,7 @@ import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
+import fs from 'fs';
 
 // importa outras classes
 import { createJsonFileHandler } from './factory/jsonFactory.js';
@@ -19,8 +20,15 @@ const port = process.env.PORT || 3000;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const frontendPath = path.join(__dirname, '..', 'frontend');
-const holidaysFilePath = path.join(__dirname, '..', 'base_de_dados', 'holidays.json');
-const studentsFilePath = path.join(__dirname, '..', 'base_de_dados', 'alunos.json');
+const baseDeDadosPath = path.join(__dirname, '..', 'base_de_dados');
+
+if(!fs.existsSync(baseDeDadosPath)) {
+    fs.mkdirSync(baseDeDadosPath)
+}
+
+const holidaysFilePath = path.join(baseDeDadosPath, 'holidays.json');
+const studentsFilePath = path.join(baseDeDadosPath, 'alunos.json');
+
 
 // handlers
 const holidaysHandler = createJsonFileHandler(holidaysFilePath);

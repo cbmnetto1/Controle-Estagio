@@ -22,10 +22,10 @@ export default function createHolidayRoutes(holidayHandler, calcularDiasUteis) {
     }
 
     const holidays = holidayHandler.read();
-    const exists = holidays.some(h => h.date === date || h.name.toLowerCase() === name.toLowerCase());
+    const exists = holidays.some(h => h.date === date);
 
     if (exists) {
-      return res.status(409).json({ message: 'Feriado já existe' });
+      return res.status(409).json({ message: 'Feriado já existe nessa data' });
     }
 
     const novo = { name, date, type: 'custom' };
@@ -77,9 +77,7 @@ export function fetchHolidaysAPI(holidaysFilePath, holidaysHandler) {
           holidays = [...holidays, ...novos];
           holidaysHandler.write(holidays);
           console.log(`Feriados de ${currentYear} adicionados.`);
-        } else {
-          console.log(`Feriados de ${currentYear} já presentes.`);
-        }
+        } 
       } else {
         const response = await axios.get(`https://api.invertexto.com/v1/holidays/${currentYear}?token=${token}&state=${state}`);
         holidays = response.data;
