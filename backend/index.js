@@ -66,8 +66,8 @@ const calcularDiasUteis = (inicioStr, fimStr, feriadosList) => {
 };
 
 // rotas
-app.use('/api/feriados', createHolidayRoutes(holidaysHandler, calcularDiasUteis));
-app.use('/api/alunos', createStudentRoutes(studentsHandler));
+app.use('/backend/feriados', createHolidayRoutes(holidaysHandler, calcularDiasUteis));
+app.use('/backend/alunos', createStudentRoutes(studentsHandler));
 
 // paginas
 app.get('/', (req, res) => res.sendFile(path.join(frontendPath, 'index.html')));

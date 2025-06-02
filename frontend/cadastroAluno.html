@@ -109,7 +109,7 @@ ordenarAlunosBtn.addEventListener('click', () => {
 
         async function carregarFeriados() {
             try {
-                const response = await fetch('/api/feriados');
+                const response = await fetch('/backend/feriados');
                 if (!response.ok) throw new Error('Erro HTTP: ' + response.status);
                 feriados = await response.json();
                 console.log('Feriados carregados:', feriados);
