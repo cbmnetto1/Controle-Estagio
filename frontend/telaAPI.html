@@ -53,14 +53,14 @@
       const name = document.getElementById('name').value;
       const date = document.getElementById('date').value;
 
-      try {
-        const response = await fetch('http://localhost:3000/api/feriados', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ name, date })
-        });
+        try {
+          const response = await fetch('http://localhost:3000/backend/feriados', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'applications/json'
+            },
+            body: JSON.stringify({name,date})
+          });
 
         if (!response.ok) {
           const data = await response.json();

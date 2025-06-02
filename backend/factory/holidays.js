@@ -55,6 +55,33 @@ export default function createHolidayRoutes(holidayHandler, calcularDiasUteis) {
     }
   });
 
+  router.delete('/:date', (req, res) => {
+  const { date } = req.params;
+
+  if (!date) {
+    return res.status(400).json({ error: 'Data do feriado é obrigatória' });
+  }
+
+  try {
+    const holidays = holidayHandler.read();
+    const index = holidays.findIndex(h => h.date === date);
+
+    if (index === -1) {
+      return res.status(404).json({ error: 'Feriado não encontrado' });
+    }
+
+    const removed = holidays.splice(index, 1)[0];
+
+    if (holidayHandler.write(holidays)) {
+      res.json({ message: 'Feriado removido com sucesso', removed });
+    } else {
+      res.status(500).json({ error: 'Erro ao salvar alterações' });
+    }
+  } catch (err) {
+    res.status(500).json({ error: 'Erro ao remover feriado', detalhes: err.message });
+  }
+});
+
   return router;
 }
 
