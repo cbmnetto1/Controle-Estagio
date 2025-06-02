@@ -337,6 +337,49 @@ a:hover {
     color: white;
 }
 
+.main-dashboard {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.dashboard-desc {
+    margin-bottom: 30px;
+    font-size: 16px;
+    color: #555;
+}
+
+.dashboard-cards {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.dashboard-card {
+    background-color: #f9f0ff;
+    border: 2px solid #c4a44a;
+    border-radius: 12px;
+    padding: 30px 20px;
+    text-align: center;
+    width: 200px;
+    text-decoration: none;
+    color: #000;
+    font-weight: 600;
+    font-size: 16px;
+    transition: transform 0.3s, background-color 0.3s;
+}
+
+.dashboard-card i {
+    font-size: 30px;
+    margin-bottom: 15px;
+    color: #c4a44a;
+}
+
+.dashboard-card:hover {
+    background-color: #fff8e1;
+    transform: scale(1.05);
+}
+
 /* RESPONSIVIDADE */
 
 @media (max-width: 768px) {
