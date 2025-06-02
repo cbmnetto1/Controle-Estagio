@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gerenciar Alunos</title>
+    <link rel="stylesheet" href="cssProject/desine.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <header>
+      <a href="telaInicial.html" style="text-decoration: none; color: inherit">
+        <h1>CETG</h1>
+      </a>
+    </header>
+
+    <main>
+      <section class="form-container">
+        <h2>Gerenciar Alunos</h2>
+
+        <label for="pesquisa">Pesquisar por Nome ou RA:</label>
+        <input type="text" id="pesquisa" placeholder="Digite nome ou RA" />
+
+        <ul id="listaAlunos"></ul>
+      </section>
+
+      <button
+        id="btnExportar"
+        class="link-box"
+        style="
+          display: inline-block;
+          width: auto;
+          margin-top: 20px;
+          padding: 8px 16px;
+        "
+      >
+        <i class="fa fa-file-csv"></i> Exportar CSV
+      </button>
+
+      <a
+        href="cadastroAluno.html"
+        class="link-box"
+        style="display: inline-block; margin-top: 20px"
+      >
+        <i class="fa fa-arrow-left"></i> Voltar ao Cadastro
+      </a>
+    </main>
+
+    <script>
+      const listaAlunos = document.getElementById("listaAlunos");
+      const pesquisaInput = document.getElementById("pesquisa");
+      let alunos = [];
+
+      // Carregar alunos do backend
+      async function carregarAlunos() {
+        try {
+          const res = await fetch("/backend/alunos");
+          alunos = await res.json();
+          mostrarAlunos(alunos);
+        } catch {
+          alert("Erro ao carregar alunos.");
+        }
+      }
+
+      // Mostrar lista filtrada dos alunos
+      function mostrarAlunos(lista) {
+        listaAlunos.innerHTML = "";
+
+        if (lista.length === 0) {
+          listaAlunos.innerHTML = "<li>Nenhum aluno encontrado.</li>";
+          return;
+        }
+
+        lista.forEach((aluno) => {
+          const li = document.createElement("li");
+          li.className = "aluno-info";
+
+          li.innerHTML = `
+            <div>
+              <strong>Nome:</strong> ${aluno.name} <br />
+              <strong>RA:</strong> ${aluno.ra} <br />
+              <strong>Horas/dia:</strong> ${aluno.hours} <br />
+              <strong>Data Inicial:</strong> ${aluno.initialDate} <br />
+              <strong>Data Final:</strong> ${aluno.finalDate}
+            </div>
+            <button class="btn-remover" title="Remover Aluno" aria-label="Remover Aluno ${aluno.name}">
+              <i class="fa fa-trash"></i> Remover
+            </button>
+          `;
+
+          // Ação do botão remover
+          li.querySelector(".btn-remover").addEventListener("click", () => {
+            if (confirm(`Confirma remover o aluno "${aluno.name}"?`)) {
+              removerAluno(aluno.ra);
+            }
+          });
+
+          listaAlunos.appendChild(li);
+        });
+      }
+
+      // Função para remover aluno pelo RA
+      async function removerAluno(ra) {
+        try {
+          const res = await fetch(`/backend/alunos/${ra}`, {
+            method: "DELETE",
+          });
+          if (!res.ok) {
+            throw new Error(`Erro ao remover aluno: ${res.status}`);
+          }
+          alert("Aluno removido com sucesso!");
+          // Atualiza a lista depois de remover
+          await carregarAlunos();
+        } catch (err) {
+          alert(err.message);
+        }
+      }
+
+      // Filtra alunos conforme pesquisa
+      pesquisaInput.addEventListener("input", () => {
+        const filtro = pesquisaInput.value.toLowerCase();
+        const filtrados = alunos.filter(
+          (aluno) =>
+            aluno.name.toLowerCase().includes(filtro) ||
+            aluno.ra.toLowerCase().includes(filtro)
+        );
+        mostrarAlunos(filtrados);
+      });
+
+      document.addEventListener("DOMContentLoaded", carregarAlunos);
+
+      function exportarCSV() {
+        if (!alunos.length) {
+          alert("Nenhum aluno para exportar.");
+          return;
+        }
+
+        // Cabeçalhos CSV
+        const cabecalhos = [
+          "Nome",
+          "RA",
+          "Horas por dia",
+          "Data Inicial",
+          "Data Final",
+        ];
+
+        // Criar linhas CSV
+        const linhas = alunos.map((aluno) =>
+          [
+            `"${aluno.name.replace(/"/g, '""')}"`,
+            `"${aluno.ra.replace(/"/g, '""')}"`,
+            aluno.hours,
+            aluno.initialDate,
+            aluno.finalDate,
+          ].join(",")
+        );
+
+        // Montar CSV completo
+        const csvContent = [cabecalhos.join(","), ...linhas].join("\r\n");
+
+        // Criar Blob e URL para download
+        const blob = new Blob([csvContent], {
+          type: "text/csv;charset=utf-8;",
+        });
+        const url = URL.createObjectURL(blob);
+
+        // Criar elemento temporário para download
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "alunos_export.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // Adicionar evento no botão de exportar
+      document
+        .getElementById("btnExportar")
+        .addEventListener("click", exportarCSV);
+    </script>
+  </body>
+</html>
