@@ -238,8 +238,17 @@ button:hover:not(#loginButton),
 }
 
 .btn-remover {
+    border: none;
+    border-radius: 6px; /* menos arredondado, quase retângulo */
+    padding: 6px 12px;  /* deixa o botão maior e retangular */
+    cursor: pointer;
+    font-size: 14px;
     background-color: #e74c3c;
     color: white;
+    transition: background-color 0.3s;
+    display: inline-block;
+    min-width: 80px;
+    text-align: center;
 }
 
 .btn-editar:hover {
