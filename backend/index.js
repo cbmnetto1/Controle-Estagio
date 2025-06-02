@@ -79,3 +79,4 @@ app.listen(port, () => {
   console.log(`Servidor rodando: http://localhost:${port}`);
   fetchHolidaysAPI();
 });
+

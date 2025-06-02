@@ -379,6 +379,16 @@ a:hover {
     background-color: #fff8e1;
     transform: scale(1.05);
 }
+.logo {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.logo img {
+  height: 80px;
+  max-width: 90%;
+}
+
 
 /* RESPONSIVIDADE */
 

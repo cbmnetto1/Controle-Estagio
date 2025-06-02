@@ -1,77 +1,127 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Adicionar Feriado</title>
-    <link rel="stylesheet" href="cssProject/desine.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
-  </head>
-  <body>
-    
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adicionar Feriado</title>
+  <link rel="stylesheet" href="cssProject/desine.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
 
-    <header>
-      <h1>CETG</h1>
-    </header>
-    <main>
-      <section class="form-container">
-        <h2 class="form-title">Adicionar Feriado</h2>
-        <form id="feriadoForm">
-          <label for="name">Nome do Feriado:</label>
-          <input type="text" id="name" name="name" placeholder="Ex: Natal" required />
+  
+  <header>
+    <h1>CETG</h1>
+  </header>
 
-          <label for="date">Data do Feriado:</label>
-          <input type="date" id="date" name="date" required />
- 
+  <main>
+  
+    <section class="form-container">
+      <h2 class="form-title">Adicionar Feriado</h2>
+      <form id="feriadoForm">
+        <label for="name">Nome do Feriado:</label>
+        <input type="text" id="name" name="name" placeholder="Ex: Natal" required />
 
-          <button type="submit" class="btn">Salvar Feriado</button>
+        <label for="date">Data do Feriado:</label>
+        <input type="date" id="date" name="date" required />
 
-          <div class="success-message" id="successMsg">Feriado salvo com sucesso!</div>
-          <div class="error-message" id="errorMsg">Erro ao salvar feriado. Tente novamente.</div>
+        <button type="submit" class="btn">Salvar Feriado</button>
 
-        </form>
+        <div class="success-message" id="successMsg">Feriado salvo com sucesso!</div>
+        <div class="error-message" id="errorMsg">Erro ao salvar feriado. Tente novamente.</div>
+      </form>
 
-        <div style="text-align: center; margin-top: 15px; font-size: 13px;">
       <a href="cadastroAluno.html" class="link-box">Cadastro de Alunos</a>
-        </div>
-      </section>
-    </main>
+    </section>
 
-    <script>
-      const form = document.getElementById('feriadoForm');
-      const successMsg = document.getElementById('successMsg');
-      const errorMsg = document.getElementById('errorMsg');
+    <!-- Lista de feriados -->
+    <section class="form-container">
+      <h2 class="form-title">Feriados Cadastrados</h2>
+      <ul id="listaFeriados" class="lista-feriados"></ul>
+    </section>
+  </main>
 
-      form.addEventListener('submit', async function (e) {
-        e.preventDefault();
+  <script>
+    const form = document.getElementById('feriadoForm');
+    const successMsg = document.getElementById('successMsg');
+    const errorMsg = document.getElementById('errorMsg');
+    const listaFeriados = document.getElementById('listaFeriados');
 
-        const name = document.getElementById('name').value;
-        const date = document.getElementById('date').value;
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
 
-        try {
-          const response = await fetch('http://localhost:3000/api/feriados', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'applications/json'
-            },
-            body: JSON.stringify({name,date})
-          });
+      const name = document.getElementById('name').value;
+      const date = document.getElementById('date').value;
 
-          if (!response.ok) {
-            const data = await response.json();
-            throw new Error(data.message || 'Erro ao salvar feriado.');
-          }
+      try {
+        const response = await fetch('http://localhost:3000/api/feriados', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ name, date })
+        });
 
-          successMsg.style.display = 'block';
-          errorMsg.style.display = 'none';
-          form.reset();
-        } catch (error) {
-          successMsg.style.display = 'none';
-          errorMsg.textContent = error.message;
-          errorMsg.style.display = 'block';
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.message || 'Erro ao salvar feriado.');
         }
-      });
-    </script>
-  </body>
 
+        successMsg.style.display = 'block';
+        errorMsg.style.display = 'none';
+        form.reset();
+        await carregarFeriadosExistentes();
+      } catch (error) {
+        successMsg.style.display = 'none';
+        errorMsg.textContent = error.message;
+        errorMsg.style.display = 'block';
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      carregarFeriadosExistentes();
+    });
+
+    async function carregarFeriadosExistentes() {
+      listaFeriados.innerHTML = '<li>Carregando feriados...</li>';
+      try {
+        const response = await fetch('http://localhost:3000/api/feriados');
+        if (!response.ok) throw new Error('Erro ao carregar feriados');
+        const feriados = await response.json();
+        if (feriados.length === 0) {
+          listaFeriados.innerHTML = '<li>Nenhum feriado cadastrado.</li>';
+        } else {
+          renderizarFeriados(feriados);
+        }
+      } catch (error) {
+        listaFeriados.innerHTML = `<li style="color:red;">${error.message}</li>`;
+      }
+    }
+
+    function renderizarFeriados(feriados) {
+      listaFeriados.innerHTML = '';
+      feriados.forEach(f => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <span><strong>${f.name}</strong> - ${f.date}</span>
+          <button onclick="removerFeriado('${f.date}')">Remover</button>
+        `;
+        listaFeriados.appendChild(li);
+      });
+    }
+
+    async function removerFeriado(date) {
+      if (!confirm(`Deseja remover o feriado de ${date}?`)) return;
+      try {
+        const response = await fetch(`http://localhost:3000/api/feriados/${date}`, {
+          method: 'DELETE'
+        });
+        if (!response.ok) throw new Error('Erro ao remover feriado.');
+        await carregarFeriadosExistentes();
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+  </script>
+</body>
 </html>
