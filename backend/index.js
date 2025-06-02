@@ -10,6 +10,7 @@ import { createJsonFileHandler } from "./factory/jsonFactory.js";
 import createHolidayRoutes from "./factory/holidays.js";
 import createStudentRoutes from "./factory/students.js";
 import { fetchHolidaysAPI as makeFetchHolidaysAPI } from "./factory/holidays.js";
+import { calcularDiasUteis } from "./utils/dateUtils.js";
 
 // configuracao inicial
 dotenv.config();
@@ -41,34 +42,6 @@ const fetchHolidaysAPI = makeFetchHolidaysAPI(
 app.use(cors());
 app.use(express.json());
 app.use(express.static(frontendPath)); // Serve arquivos estáticos
-
-// Função de cálculo de dias úteis no backend (para referência ou uso futuro se necessário)
-// A lógica principal de cálculo da data final será no frontend para feedback imediato.
-const calcularDiasUteis = (inicioStr, fimStr, feriadosList) => {
-  const inicio = new Date(inicioStr + "T00:00:00Z");
-  const fim = new Date(fimStr + "T00:00:00Z");
-  let diasUteis = 0;
-
-  if (isNaN(inicio.getTime()) || isNaN(fim.getTime()) || inicio > fim) {
-    throw new Error("Datas inválidas ou data inicial posterior à data final");
-  }
-
-  const datasFeriados = new Set(feriadosList.map((f) => f.date));
-
-  for (
-    let data = new Date(inicio);
-    data <= fim;
-    data.setUTCDate(data.getUTCDate() + 1)
-  ) {
-    const diaSemana = data.getUTCDay();
-    const dataISO = data.toISOString().split("T")[0];
-
-    if (diaSemana !== 0 && diaSemana !== 6 && !datasFeriados.has(dataISO)) {
-      diasUteis++;
-    }
-  }
-  return diasUteis;
-};
 
 // rotas
 app.use(

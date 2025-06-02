@@ -1,6 +1,7 @@
 import express from "express";
 import axios from "axios";
 import fs from "fs";
+import { calcularDataFinal } from "../utils/dateUtils.js";
 
 export default function createHolidayRoutes(holidayHandler, calcularDiasUteis) {
   const router = express.Router();
@@ -38,27 +39,6 @@ export default function createHolidayRoutes(holidayHandler, calcularDiasUteis) {
         .json({ message: "Feriado salvo com sucesso", data: novo });
     } else {
       res.status(500).json({ error: "Erro ao salvar feriado" });
-    }
-  });
-
-  router.post("/calcular-dias-uteis", (req, res) => {
-    const { dataInicial, dataFinal } = req.body;
-
-    if (!dataInicial || !dataFinal) {
-      return res.status(400).json({ erro: "Datas obrigatórias" });
-    }
-
-    try {
-      const holidays = holidayHandler.read();
-      const total = calcularDiasUteis(dataInicial, dataFinal, holidays);
-      res.json({
-        dataInicial,
-        dataFinal,
-        totalDiasUteis: total,
-        holidaysConsiderados: holidays.length,
-      });
-    } catch (err) {
-      res.status(500).json({ erro: "Falha no cálculo", detalhes: err.message });
     }
   });
 

@@ -60,7 +60,9 @@
       </section>
     </main>
 
-    <script>
+    <script type="module">
+      import { calcularDataFinal } from "./js/dateUtils.js";
+
       const form = document.getElementById("alunoForm");
       const dataFinalInput = document.getElementById("dataFinal");
       let feriados = [];
@@ -73,26 +75,6 @@
           feriados = [];
           alert("Feriados não carregados. O cálculo pode estar impreciso.");
         }
-      }
-
-      function calcularDataFinal(dataInicial, horasDia, totalHoras) {
-        let data = new Date(dataInicial + "T00:00:00Z");
-        const feriadosSet = new Set(feriados.map((f) => f.date));
-        let acumulado = 0;
-
-        while (acumulado < totalHoras) {
-          const dia = data.getUTCDay();
-          const dataStr = data.toISOString().split("T")[0];
-
-          if (dia !== 0 && dia !== 6 && !feriadosSet.has(dataStr)) {
-            acumulado += horasDia;
-          }
-
-          if (acumulado < totalHoras) {
-            data.setUTCDate(data.getUTCDate() + 1);
-          }
-        }
-        return data.toISOString().split("T")[0];
       }
 
       form.addEventListener("submit", async (e) => {
@@ -111,7 +93,12 @@
           return;
         }
 
-        const dataFinal = calcularDataFinal(dataInicial, horas, totalHoras);
+        const dataFinal = calcularDataFinal(
+          dataInicial,
+          horas,
+          totalHoras,
+          feriados
+        );
         dataFinalInput.value = dataFinal;
 
         try {
