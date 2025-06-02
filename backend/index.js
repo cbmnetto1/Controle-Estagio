@@ -70,7 +70,7 @@ app.use('/backend/feriados', createHolidayRoutes(holidaysHandler, calcularDiasUt
 app.use('/backend/alunos', createStudentRoutes(studentsHandler));
 
 // paginas
-app.get('/', (req, res) => res.sendFile(path.join(frontendPath, 'index.html')));
+app.get('/', (req, res) => res.sendFile(path.join(frontendPath, 'telaInicial.html')));
 app.get('/telaAPI', (req, res) => res.sendFile(path.join(frontendPath, 'telaAPI.html')));
 app.get('/cadastroAluno', (req, res) => res.sendFile(path.join(frontendPath, 'cadastroAluno.html')));
 

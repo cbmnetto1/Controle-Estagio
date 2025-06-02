@@ -11,7 +11,9 @@
 
   
   <header>
-    <h1>CETG</h1>
+    <a href="telaInicial.html" style="text-decoration: none; color: inherit;">
+      <h1>CETG</h1>
+    </a>
   </header>
 
   <main>
@@ -57,7 +59,7 @@
           const response = await fetch('http://localhost:3000/backend/feriados', {
             method: 'POST',
             headers: {
-              'Content-Type': 'applications/json'
+              'Content-Type': 'application/json'
             },
             body: JSON.stringify({name,date})
           });
@@ -85,7 +87,7 @@
     async function carregarFeriadosExistentes() {
       listaFeriados.innerHTML = '<li>Carregando feriados...</li>';
       try {
-        const response = await fetch('http://localhost:3000/api/feriados');
+        const response = await fetch('http://localhost:3000/backend/feriados');
         if (!response.ok) throw new Error('Erro ao carregar feriados');
         const feriados = await response.json();
         if (feriados.length === 0) {
@@ -113,7 +115,7 @@
     async function removerFeriado(date) {
       if (!confirm(`Deseja remover o feriado de ${date}?`)) return;
       try {
-        const response = await fetch(`http://localhost:3000/api/feriados/${date}`, {
+        const response = await fetch(`http://localhost:3000/backend/feriados/${date}`, {
           method: 'DELETE'
         });
         if (!response.ok) throw new Error('Erro ao remover feriado.');
